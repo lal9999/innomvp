@@ -1,0 +1,161 @@
+import { streamText } from 'ai'
+import { createAnthropic } from '@ai-sdk/anthropic'
+import { createServerSupabase } from '@/lib/supabase/server'
+import { getStepDef, CREDIT_COSTS, TIER_LIMITS } from '@/config/steps'
+import { getStepPrompt } from '@/config/prompts'
+import { buildStepSystemPrompt, type AiMode } from '@/config/prompts/base'
+import { isDemo, DEMO_PROFILE, DEMO_PROJECTS } from '@/lib/demo'
+
+const claude = createAnthropic({
+  apiKey: process.env.INNOLAB_ANTHROPIC_API_KEY ?? '',
+  baseURL: process.env.INNOLAB_ANTHROPIC_BASE_URL,
+})
+
+const minimax = createAnthropic({
+  apiKey: process.env.INNOLAB_MINIMAX_API_KEY ?? '',
+  baseURL: 'https://api.minimaxi.com/anthropic/v1',
+})
+
+function getModel(model: 'claude' | 'minimax') {
+  if (model === 'claude') {
+    return claude('claude-sonnet-4-20250514')
+  }
+  return minimax('MiniMax-Text-01')
+}
+
+export async function POST(req: Request) {
+  const body = await req.json()
+  const { messages, projectId, stepNumber, model = 'minimax', mode = 'coach' } = body as {
+    messages: Array<{ role: string; content: string }>
+    projectId: string
+    stepNumber: number
+    model?: 'claude' | 'minimax'
+    mode?: AiMode
+  }
+
+  let projectName = ''
+  let projectDescription = ''
+  let credits = 88
+  let tier = 'premium'
+
+  if (isDemo()) {
+    // Demo mode: skip auth, use mock data
+    const project = DEMO_PROJECTS.find(p => p.id === projectId)
+    if (!project) return new Response('Project not found', { status: 404 })
+    projectName = project.name
+    projectDescription = project.description
+    credits = DEMO_PROFILE.credits
+    tier = DEMO_PROFILE.tier
+  } else {
+    // Real mode: Supabase auth
+    const supabase = await createServerSupabase()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return new Response('Unauthorized', { status: 401 })
+
+    const { data: project } = await supabase
+      .from('projects')
+      .select('id, name, description')
+      .eq('id', projectId)
+      .eq('user_id', user.id)
+      .single()
+
+    if (!project) return new Response('Project not found', { status: 404 })
+    projectName = project.name
+    projectDescription = project.description ?? ''
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('tier, credits')
+      .eq('id', user.id)
+      .single()
+
+    credits = profile?.credits ?? 0
+    tier = profile?.tier ?? 'free'
+
+    // Check tier step limit
+    if (stepNumber > TIER_LIMITS[tier as keyof typeof TIER_LIMITS].maxStep) {
+      return new Response('Step locked for your tier', { status: 403 })
+    }
+
+    // Check credits
+    const cost = CREDIT_COSTS[model]
+    if (credits < cost) {
+      return new Response('Insufficient credits', { status: 402 })
+    }
+
+    // Deduct credits on first user message
+    const isFirstMessage = messages.filter((m: { role: string }) => m.role === 'user').length === 1
+    if (isFirstMessage) {
+      await supabase
+        .from('profiles')
+        .update({ credits: credits - cost })
+        .eq('id', user.id)
+    }
+  }
+
+  // Build system prompt with previous step context
+  const stepDef = getStepDef(stepNumber)
+  const stepPrompt = getStepPrompt(stepNumber, stepDef.nameZh, stepDef.framework, stepDef.objectiveZh)
+  const projectContext = `项目名称：${projectName}\n${projectDescription ? `项目描述：${projectDescription}` : ''}`
+
+  // Query previous step consensus keywords for context memory
+  let previousStepContext = ''
+  if (stepNumber > 1) {
+    try {
+      if (isDemo()) {
+        // Demo mode: build from demo data
+        const { getDemoStepResults } = await import('@/lib/demo')
+        const prevResults = getDemoStepResults(projectId)
+          .filter(sr => sr.step_number < stepNumber && sr.status === 'done')
+        if (prevResults.length > 0) {
+          previousStepContext = prevResults.map(sr => {
+            const kws = (sr.consensus_keywords as Array<{ text: string; confirmed: boolean }>) ?? []
+            const confirmed = kws.filter(k => k.confirmed).map(k => k.text)
+            if (confirmed.length === 0) return null
+            const prevDef = getStepDef(sr.step_number)
+            return `- 第${String(sr.step_number).padStart(2, '0')}步 ${prevDef.nameZh}：${confirmed.join('、')}`
+          }).filter(Boolean).join('\n')
+        }
+      } else {
+        const supabase = await createServerSupabase()
+        const { data: prevResults } = await supabase
+          .from('step_results')
+          .select('step_number, consensus_keywords')
+          .eq('project_id', projectId)
+          .eq('status', 'done')
+          .lt('step_number', stepNumber)
+          .order('step_number')
+        if (prevResults && prevResults.length > 0) {
+          previousStepContext = prevResults.map(sr => {
+            const kws = (sr.consensus_keywords as Array<{ text: string; confirmed: boolean }>) ?? []
+            const confirmed = kws.filter(k => k.confirmed).map(k => k.text)
+            if (confirmed.length === 0) return null
+            const prevDef = getStepDef(sr.step_number)
+            return `- 第${String(sr.step_number).padStart(2, '0')}步 ${prevDef.nameZh}：${confirmed.join('、')}`
+          }).filter(Boolean).join('\n')
+        }
+      }
+    } catch {
+      // Non-critical, proceed without previous context
+    }
+  }
+
+  const systemPrompt = buildStepSystemPrompt(stepPrompt, projectContext, {
+    mode,
+    previousStepContext: previousStepContext || undefined,
+  })
+
+  // Stream response with selected model
+  const result = streamText({
+    model: getModel(model),
+    system: systemPrompt,
+    messages: messages.map((m: { role: string; content: string }) => ({
+      role: m.role as 'user' | 'assistant',
+      content: m.content,
+    })),
+    maxOutputTokens: 2000,
+    temperature: 0.7,
+  })
+
+  return result.toUIMessageStreamResponse()
+}

@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>innolab - AI-Powered Product Innovation Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & FOUNDATION ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --serif:"Instrument Serif","Georgia",serif;
+  --sans:"DM Sans",-apple-system,BlinkMacSystemFont,sans-serif;
+  --bg:#FAFAF8;--bg-warm:#F5F3EF;--bg-card:#FFFFFF;
+  --text-1:#1A1A1A;--text-2:#555555;--text-3:#999999;
+  --border:rgba(0,0,0,0.08);--border-hover:rgba(0,0,0,0.15);
+  --m1:#22C55E;--m1-light:#DCFCE7;--m1-soft:rgba(34,197,94,0.08);
+  --m2:#06B6D4;--m2-light:#CFFAFE;--m2-soft:rgba(6,182,212,0.08);
+  --m3:#14B8A6;--m3-light:#CCFBF1;--m3-soft:rgba(20,184,166,0.08);
+  --radius:16px;--radius-sm:10px;--radius-xs:6px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.04),0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.06),0 1px 3px rgba(0,0,0,0.08);
+  --shadow-lg:0 12px 40px rgba(0,0,0,0.08),0 4px 12px rgba(0,0,0,0.06);
+  --shadow-xl:0 20px 60px rgba(0,0,0,0.10),0 8px 20px rgba(0,0,0,0.06);
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--sans);color:var(--text-1);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:none;background:none}
+
+/* ===== LAYOUT ===== */
+.container{max-width:1200px;margin:0 auto;padding:0 32px}
+section{padding:120px 0}
+.section-label{font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-3);margin-bottom:16px}
+
+/* ===== NAVIGATION ===== */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:16px 0;transition:all 0.4s}
+nav.scrolled{background:rgba(250,250,248,0.85);backdrop-filter:blur(20px) saturate(1.8);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 32px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:var(--sans);font-weight:700;font-size:18px;letter-spacing:-0.02em}
+.nav-logo svg{flex-shrink:0}
+.nav-links{display:flex;align-items:center;gap:28px}
+.nav-links a{font-size:14px;font-weight:500;color:var(--text-2);transition:color 0.2s}
+.nav-links a:hover{color:var(--text-1)}
+.lang-toggle{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text-3);padding:5px 12px;border-radius:100px;border:1px solid var(--border);transition:all 0.2s;cursor:pointer}
+.lang-toggle:hover{border-color:var(--border-hover);color:var(--text-2)}
+.lang-toggle svg{width:14px;height:14px}
+.nav-cta{padding:9px 22px;background:linear-gradient(135deg,var(--m1),#0E9F6E);color:#fff;border-radius:100px;font-size:13px;font-weight:600;transition:all 0.3s}
+.nav-cta:hover{background:linear-gradient(135deg,#16A34A,#0891B2);transform:translateY(-1px);box-shadow:0 4px 20px rgba(34,197,94,0.3)}
+
+/* ===== HERO ===== */
+.hero{padding:180px 0 120px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;pointer-events:none}
+.hero-bg .orb{position:absolute;border-radius:50%;filter:blur(120px);opacity:0.12}
+.hero-bg .orb-1{width:600px;height:600px;background:var(--m1);top:-200px;right:-100px}
+.hero-bg .orb-2{width:400px;height:400px;background:var(--m2);bottom:-100px;left:-50px}
+.hero-bg .orb-3{width:300px;height:300px;background:var(--m3);top:50%;left:50%;transform:translate(-50%,-50%)}
+.hero-content{position:relative;text-align:center;max-width:820px;margin:0 auto}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px 6px 8px;border-radius:100px;background:var(--bg-card);border:1px solid var(--border);font-size:13px;font-weight:500;color:var(--text-2);margin-bottom:32px;box-shadow:var(--shadow-sm)}
+.hero-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--m2);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.hero h1{font-family:var(--serif);font-size:clamp(48px,7vw,80px);font-weight:400;line-height:1.05;letter-spacing:-0.03em;margin-bottom:28px}
+.hero h1 em{font-style:italic;background:linear-gradient(135deg,var(--m1),var(--m2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:19px;line-height:1.65;color:var(--text-2);max-width:560px;margin:0 auto 44px}
+.hero-actions{display:flex;align-items:center;justify-content:center;gap:16px}
+.btn-primary{padding:14px 32px;background:var(--text-1);color:#fff;border-radius:100px;font-size:15px;font-weight:600;transition:all 0.3s;box-shadow:var(--shadow-sm)}
+.btn-primary:hover{background:#333;transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.btn-secondary{padding:14px 32px;background:var(--bg-card);color:var(--text-1);border-radius:100px;font-size:15px;font-weight:600;border:1px solid var(--border);transition:all 0.3s}
+.btn-secondary:hover{border-color:var(--border-hover);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+
+/* ===== SOCIAL PROOF ===== */
+.social-proof{padding:60px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.proof-inner{display:flex;align-items:center;justify-content:center;gap:48px;flex-wrap:wrap}
+.proof-item{text-align:center}
+.proof-num{font-family:var(--serif);font-size:36px;font-weight:400;letter-spacing:-0.02em;background:linear-gradient(135deg,var(--m1),var(--m2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.proof-label{font-size:13px;color:var(--text-3);margin-top:4px}
+
+/* ===== PROBLEM ===== */
+.problem{background:var(--bg-warm)}
+.problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.problem-text h2{font-family:var(--serif);font-size:clamp(32px,4vw,48px);font-weight:400;line-height:1.15;letter-spacing:-0.02em;margin-bottom:24px}
+.problem-text p{font-size:17px;line-height:1.7;color:var(--text-2);margin-bottom:20px}
+.pain-list{list-style:none;display:flex;flex-direction:column;gap:14px;margin-top:32px}
+.pain-list li{display:flex;align-items:flex-start;gap:12px;font-size:15px;color:var(--text-2);line-height:1.6}
+.pain-list li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--m3);margin-top:8px;flex-shrink:0}
+.problem-visual{position:relative}
+.funnel-vis{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:48px 32px;box-shadow:var(--shadow-md)}
+.funnel-stage{display:flex;align-items:center;gap:16px;padding:18px 24px;border-radius:var(--radius-sm);margin-bottom:12px;transition:all 0.3s}
+.funnel-stage:hover{transform:translateX(8px)}
+.funnel-stage.s1{background:var(--m1-soft);border-left:3px solid var(--m1)}
+.funnel-stage.s2{background:var(--m2-soft);border-left:3px solid var(--m2);margin-left:24px}
+.funnel-stage.s3{background:var(--m3-soft);border-left:3px solid var(--m3);margin-left:48px}
+.funnel-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.funnel-icon.i1{background:var(--m1-light);color:var(--m1)}
+.funnel-icon.i2{background:var(--m2-light);color:var(--m2)}
+.funnel-icon.i3{background:var(--m3-light);color:var(--m3)}
+.funnel-label{font-size:14px;font-weight:600}
+.funnel-sub{font-size:12px;color:var(--text-3);margin-top:2px}
+.funnel-arrow{text-align:center;color:var(--text-3);font-size:18px;margin:8px 0;margin-left:12px}
+
+/* ===== HOW IT WORKS ===== */
+.how-it-works h2{font-family:var(--serif);font-size:clamp(32px,4vw,48px);font-weight:400;line-height:1.15;letter-spacing:-0.02em;text-align:center;margin-bottom:16px}
+.how-it-works .subtitle{text-align:center;font-size:17px;color:var(--text-2);max-width:600px;margin:0 auto 64px;line-height:1.6}
+.phases-row{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:64px}
+.phase-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:36px 28px;position:relative;overflow:hidden;transition:all 0.35s}
+.phase-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.phase-card.p1:hover{border-color:rgba(34,197,94,0.25);box-shadow:var(--shadow-lg),0 4px 24px rgba(34,197,94,0.08)}
+.phase-card.p2:hover{border-color:rgba(6,182,212,0.25);box-shadow:var(--shadow-lg),0 4px 24px rgba(6,182,212,0.08)}
+.phase-card.p3:hover{border-color:rgba(20,184,166,0.25);box-shadow:var(--shadow-lg),0 4px 24px rgba(20,184,166,0.08)}
+.phase-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px}
+.phase-card.p1::before{background:linear-gradient(90deg,var(--m1),#4ADE80)}
+.phase-card.p2::before{background:linear-gradient(90deg,var(--m2),#34D399)}
+.phase-card.p3::before{background:linear-gradient(90deg,var(--m3),#FBBF24)}
+.phase-num{font-family:var(--serif);font-size:64px;font-weight:400;line-height:1;opacity:0.06;position:absolute;top:16px;right:20px}
+.phase-tag{display:inline-flex;padding:4px 12px;border-radius:100px;font-size:11px;font-weight:600;letter-spacing:0.05em;margin-bottom:16px}
+.phase-tag.t1{background:var(--m1-light);color:var(--m1)}
+.phase-tag.t2{background:var(--m2-light);color:var(--m2)}
+.phase-tag.t3{background:var(--m3-light);color:var(--m3)}
+.phase-card h3{font-family:var(--serif);font-size:24px;font-weight:400;margin-bottom:8px}
+.phase-card .phase-en{font-size:12px;color:var(--text-3);margin-bottom:16px}
+.phase-steps{list-style:none;display:flex;flex-direction:column;gap:8px}
+.phase-steps li{font-size:13px;color:var(--text-2);line-height:1.5;display:flex;align-items:flex-start;gap:8px}
+.phase-steps li .step-dot{width:5px;height:5px;border-radius:50%;margin-top:7px;flex-shrink:0}
+.phase-steps .p1-dot{background:var(--m1)}
+.phase-steps .p2-dot{background:var(--m2)}
+.phase-steps .p3-dot{background:var(--m3)}
+.phase-card .phase-output{margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.phase-card .output-label{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-3);margin-bottom:6px}
+.phase-card .output-val{font-size:14px;font-weight:600;color:var(--text-1)}
+
+/* ===== INTERFACES ===== */
+.interfaces{background:var(--text-1);color:#fff;overflow:hidden}
+.interfaces .section-label{color:rgba(255,255,255,0.35)}
+.interfaces h2{font-family:var(--serif);font-size:clamp(32px,4vw,48px);font-weight:400;line-height:1.15;letter-spacing:-0.02em;margin-bottom:64px}
+.interface-block{margin-bottom:80px}
+.interface-block:last-child{margin-bottom:0}
+.if-header{display:flex;align-items:flex-start;gap:40px;margin-bottom:32px}
+.if-letter{font-family:var(--serif);font-size:72px;font-weight:400;line-height:1;opacity:0.15}
+.if-info h3{font-size:24px;font-weight:600;margin-bottom:8px}
+.if-info p{font-size:15px;color:rgba(255,255,255,0.55);line-height:1.6;max-width:520px}
+.if-preview{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:var(--radius);overflow:hidden}
+
+/* Dashboard Preview */
+.dash-preview{padding:32px}
+.dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.dash-title{font-size:14px;font-weight:600;color:rgba(255,255,255,0.7)}
+.dash-credits{font-size:12px;color:rgba(255,255,255,0.35);background:rgba(255,255,255,0.06);padding:4px 12px;border-radius:100px}
+.dash-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;grid-template-rows:auto auto auto auto auto}
+.dash-phase{grid-column:span 4;padding:10px 14px;border-radius:8px;font-size:11px;font-weight:600;text-align:center}
+.dash-phase.dp1{background:rgba(34,197,94,0.15);color:#4ADE80;grid-column:1/5}
+.dash-phase.dp2{background:rgba(34,197,94,0.15);color:#4ADE80;grid-column:5/9}
+.dash-phase.dp3{background:rgba(5,150,105,0.15);color:#34D399;grid-column:1/5}
+.dash-phase.dp4{background:rgba(5,150,105,0.15);color:#34D399;grid-column:5/9}
+.dash-phase.dp5{background:rgba(217,119,6,0.15);color:#FBBF24;grid-column:1/5}
+.dash-phase.dp6{background:rgba(217,119,6,0.15);color:#FBBF24;grid-column:5/9}
+.dash-step{padding:14px 8px;border-radius:8px;text-align:center;font-size:10px;color:rgba(255,255,255,0.35);border:1px solid rgba(255,255,255,0.06);transition:all 0.3s;background:rgba(255,255,255,0.015)}
+.dash-step:not(.done):not(.active):hover{border-color:rgba(255,255,255,0.12);background:rgba(255,255,255,0.03);transform:translateY(-1px)}
+.dash-step.done{border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.08);color:#4ADE80}
+.dash-step.active{border-color:rgba(34,197,94,0.5);background:rgba(34,197,94,0.12);color:#4ADE80;animation:breathe 2s infinite}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}50%{box-shadow:0 0 12px 2px rgba(34,197,94,0.15)}}
+.dash-step .ds-num{font-weight:700;font-size:14px;margin-bottom:2px}
+.dash-gate{grid-column:1/-1;padding:10px;border-radius:8px;text-align:center;font-size:11px;font-weight:600;letter-spacing:0.05em}
+.dash-gate.locked{background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.15);border:1px dashed rgba(255,255,255,0.08)}
+.dash-gate.mid{background:linear-gradient(90deg,rgba(5,150,105,0.18),rgba(20,184,166,0.18));color:#34D399;border:1px solid rgba(20,184,166,0.25)}
+.dash-gate.ready{background:linear-gradient(90deg,rgba(34,197,94,0.2),rgba(5,150,105,0.2));color:#4ADE80;border:1px solid rgba(34,197,94,0.3)}
+.dash-gate.final{background:linear-gradient(90deg,#0C4A5E,#0A5E72);color:#A5F3FC;border:1px solid rgba(6,182,212,0.25);text-shadow:0 1px 4px rgba(0,0,0,0.3)}
+
+/* Workspace Preview */
+.ws-preview{display:grid;grid-template-columns:200px 1fr 240px;height:380px}
+.ws-left{padding:20px;border-right:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:12px}
+.ws-step-tag{font-size:10px;font-weight:600;letter-spacing:0.08em;color:rgba(255,255,255,0.3);text-transform:uppercase}
+.ws-step-name{font-size:16px;font-weight:600;color:rgba(255,255,255,0.8)}
+.ws-objective{font-size:12px;color:rgba(255,255,255,0.35);line-height:1.5;margin-top:4px}
+.ws-progress{margin-top:auto}
+.ws-progress-label{font-size:10px;color:rgba(255,255,255,0.3);margin-bottom:6px;display:flex;justify-content:space-between}
+.ws-progress-bar{height:4px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden}
+.ws-progress-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--m1),#4ADE80);width:60%;transition:width 0.5s}
+.ws-center{padding:20px;display:flex;flex-direction:column}
+.ws-chat{flex:1;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.ws-msg{max-width:85%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.ws-msg.coach{background:rgba(34,197,94,0.1);color:rgba(255,255,255,0.75);border-bottom-left-radius:4px;align-self:flex-start}
+.ws-msg.user{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.6);border-bottom-right-radius:4px;align-self:flex-end}
+.ws-input{margin-top:12px;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;font-size:12px;color:rgba(255,255,255,0.25)}
+.ws-right{padding:20px;border-left:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:10px}
+.ws-right-title{font-size:10px;font-weight:600;letter-spacing:0.08em;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:4px}
+.ws-keyword{padding:8px 12px;border-radius:8px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.15);font-size:11px;color:#4ADE80;display:flex;align-items:center;gap:8px}
+.ws-keyword .kw-check{width:14px;height:14px;border-radius:4px;background:rgba(34,197,94,0.3);display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff}
+.ws-keyword.pending{background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.06);color:rgba(255,255,255,0.2)}
+.ws-keyword.pending .kw-check{background:rgba(255,255,255,0.06)}
+
+/* Gate Preview */
+.gate-preview{padding:32px;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;cursor:grab;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transparent}
+.gate-preview::-webkit-scrollbar{height:4px}
+.gate-preview::-webkit-scrollbar-track{background:transparent}
+.gate-preview::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:2px}
+.gate-preview:active{cursor:grabbing}
+.gate-card{min-width:300px;flex-shrink:0;scroll-snap-align:center;border-radius:var(--radius-sm);padding:24px;border:1px solid rgba(255,255,255,0.08);transition:all 0.3s;position:relative;overflow:hidden}
+.gate-card:hover{border-color:rgba(255,255,255,0.15);transform:translateY(-2px)}
+.gate-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px}
+.gate-card.g1::before{background:var(--m1)}
+.gate-card.g2::before{background:var(--m2)}
+.gate-card.g3::before{background:var(--m3)}
+.gate-card .gc-badge{font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px}
+.gate-card.g1 .gc-badge{color:#4ADE80}
+.gate-card.g2 .gc-badge{color:#34D399}
+.gate-card.g3 .gc-badge{color:#FBBF24}
+.gate-card .gc-title{font-family:var(--serif);font-size:20px;color:rgba(255,255,255,0.85);margin-bottom:8px}
+.gate-card .gc-desc{font-size:12px;color:rgba(255,255,255,0.35);line-height:1.5;margin-bottom:16px}
+.gate-card .gc-items{display:flex;flex-direction:column;gap:6px}
+.gate-card .gc-item{display:flex;align-items:center;gap:8px;font-size:11px;color:rgba(255,255,255,0.4)}
+.gate-card .gc-item .gc-icon{font-size:13px}
+.gate-card .gc-versions{margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.06);display:flex;gap:6px}
+.gate-card .gc-ver{padding:3px 10px;border-radius:100px;font-size:10px;font-weight:600;border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.3)}
+.gate-card .gc-ver.current{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.6)}
+.gate-card .gc-dl{position:absolute;top:16px;right:16px;width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;font-size:12px;color:rgba(255,255,255,0.3);transition:all 0.2s}
+.gate-card:hover .gc-dl{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6)}
+
+/* ===== AI COACH ===== */
+.coach{background:var(--bg-warm)}
+.coach-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.coach-text h2{font-family:var(--serif);font-size:clamp(32px,4vw,44px);font-weight:400;line-height:1.15;letter-spacing:-0.02em;margin-bottom:20px}
+.coach-text p{font-size:16px;line-height:1.7;color:var(--text-2);margin-bottom:28px}
+.coach-features{display:flex;flex-direction:column;gap:20px}
+.coach-feat{display:flex;gap:16px}
+.coach-feat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.coach-feat-icon.cf1{background:var(--m1-light);color:var(--m1)}
+.coach-feat-icon.cf2{background:var(--m2-light);color:var(--m2)}
+.coach-feat-icon.cf3{background:var(--m3-light);color:var(--m3)}
+.coach-feat h4{font-size:15px;font-weight:600;margin-bottom:4px}
+.coach-feat p{font-size:13px;color:var(--text-3);line-height:1.5;margin:0}
+.coach-visual{position:relative}
+.coach-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow-lg)}
+.coach-bubble{padding:14px 18px;border-radius:14px;font-size:14px;line-height:1.6;margin-bottom:12px;max-width:90%}
+.coach-bubble.from-coach{background:var(--m1-soft);color:var(--text-1);border-bottom-left-radius:4px}
+.coach-bubble.from-user{background:#F0F0F0;color:var(--text-2);border-bottom-right-radius:4px;margin-left:auto}
+.coach-bubble .coach-name{font-size:10px;font-weight:600;letter-spacing:0.05em;color:var(--m1);margin-bottom:4px;text-transform:uppercase}
+.coach-quality{margin-top:16px;padding:14px 18px;border-radius:10px;background:linear-gradient(135deg,var(--m1-soft),var(--m2-soft));border:1px solid rgba(34,197,94,0.1);font-size:13px;color:var(--text-2);line-height:1.5}
+.coach-quality strong{color:var(--m1)}
+
+/* ===== PRICING ===== */
+.pricing h2{font-family:var(--serif);font-size:clamp(32px,4vw,48px);font-weight:400;line-height:1.15;letter-spacing:-0.02em;text-align:center;margin-bottom:16px}
+.pricing .subtitle{text-align:center;font-size:17px;color:var(--text-2);max-width:500px;margin:0 auto 56px}
+.pricing-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.price-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:32px 24px;position:relative;transition:all 0.3s}
+.price-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.price-card.featured{background:linear-gradient(var(--bg-card),var(--bg-card)) padding-box,linear-gradient(135deg,var(--m1),var(--m2)) border-box;border:1.5px solid transparent;box-shadow:var(--shadow-lg),0 4px 32px rgba(34,197,94,0.1)}
+.price-card.featured::before{content:"POPULAR";position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:3px 12px;border-radius:100px;background:var(--m1);color:#fff;font-size:10px;font-weight:700;letter-spacing:0.08em}
+.price-card .pc-name{font-size:14px;font-weight:600;margin-bottom:4px}
+.price-card .pc-price{font-family:var(--serif);font-size:40px;font-weight:400;margin-bottom:4px}
+.price-card .pc-price span{font-size:16px;color:var(--text-3);font-family:var(--sans)}
+.price-card .pc-desc{font-size:12px;color:var(--text-3);margin-bottom:20px;line-height:1.5}
+.price-card .pc-features{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.price-card .pc-features li{font-size:13px;color:var(--text-2);display:flex;align-items:flex-start;gap:8px;line-height:1.4}
+.price-card .pc-features li::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--m2-light);flex-shrink:0;margin-top:1px;background-image:url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 10 10' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 5L4.5 7.5L8 3' stroke='%23059669' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center}
+.price-card .pc-btn{display:block;width:100%;padding:12px;text-align:center;border-radius:10px;font-size:14px;font-weight:600;transition:all 0.25s}
+.price-card .pc-btn.btn-dark{background:var(--text-1);color:#fff}
+.price-card .pc-btn.btn-dark:hover{background:#333}
+.price-card .pc-btn.btn-outline{border:1px solid var(--border);color:var(--text-1)}
+.price-card .pc-btn.btn-outline:hover{border-color:var(--text-1)}
+.pricing-note{text-align:center;margin-top:32px;font-size:13px;color:var(--text-3)}
+.pricing-note strong{color:var(--text-2)}
+
+/* ===== CTA ===== */
+.cta-section{text-align:center}
+.cta-card{background:var(--text-1);color:#fff;border-radius:24px;padding:80px 48px;max-width:900px;margin:0 auto;position:relative;overflow:hidden}
+.cta-card::before{content:"";position:absolute;width:400px;height:400px;border-radius:50%;background:var(--m1);filter:blur(150px);opacity:0.1;top:-100px;right:-100px}
+.cta-card::after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:var(--m2);filter:blur(120px);opacity:0.08;bottom:-80px;left:-50px}
+.cta-card h2{font-family:var(--serif);font-size:clamp(28px,4vw,44px);font-weight:400;line-height:1.15;margin-bottom:16px;position:relative}
+.cta-card p{font-size:17px;color:rgba(255,255,255,0.55);margin-bottom:36px;position:relative}
+.cta-card .btn-light{display:inline-flex;padding:16px 36px;background:#fff;color:var(--text-1);border-radius:100px;font-size:16px;font-weight:600;transition:all 0.3s;position:relative}
+.cta-card .btn-light:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(255,255,255,0.15)}
+
+/* ===== FOOTER ===== */
+footer{padding:48px 0;border-top:1px solid var(--border)}
+.footer-inner{display:flex;align-items:center;justify-content:space-between}
+.footer-logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.footer-logo svg{width:24px;height:24px;flex-shrink:0}
+.footer-meta{display:flex;flex-direction:column;align-items:center;gap:8px}
+.footer-links{display:flex;gap:24px}
+.footer-links a{font-size:13px;color:var(--text-3);transition:color 0.2s}
+.footer-links a:hover{color:var(--text-1)}
+.footer-brand{font-size:11px;color:var(--text-3);opacity:0.7}
+.footer-right{display:flex;align-items:center;gap:16px}
+.footer-social{display:flex;gap:12px}
+.footer-social a{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-3);transition:all 0.2s}
+.footer-social a:hover{border-color:var(--text-2);color:var(--text-1)}
+.footer-social a svg{width:16px;height:16px}
+.footer-copy{font-size:12px;color:var(--text-3)}
+
+/* ===== SCROLL ANIMATIONS ===== */
+.reveal{opacity:0;transform:translateY(32px);filter:blur(4px);transition:all 0.8s cubic-bezier(0.16,1,0.3,1)}
+.reveal.visible{opacity:1;transform:translateY(0);filter:blur(0)}
+.reveal-delay-1{transition-delay:0.1s}
+.reveal-delay-2{transition-delay:0.2s}
+.reveal-delay-3{transition-delay:0.3s}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1024px){
+  .problem-grid,.coach-grid{grid-template-columns:1fr;gap:40px}
+  .pricing-grid{grid-template-columns:repeat(2,1fr)}
+  .phases-row{grid-template-columns:1fr}
+  .ws-preview{grid-template-columns:1fr;height:auto}
+  .ws-left,.ws-right{display:none}
+  .ws-center{min-height:280px}
+}
+@media(max-width:640px){
+  section{padding:80px 0}
+  .container{padding:0 20px}
+  .pricing-grid{grid-template-columns:1fr}
+  .nav-links .nav-link-text{display:none}
+  .hero h1{font-size:40px}
+  .dash-grid{grid-template-columns:repeat(4,1fr)}
+  .dash-phase{grid-column:span 2}
+  .gate-preview{flex-direction:column}
+  .gate-card{min-width:unset}
+  .footer-inner{flex-direction:column;gap:20px;text-align:center}
+}
+
+/* ===== VISUAL POLISH ===== */
+body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:0.028;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes heroIn{from{opacity:0;transform:translateY(24px);filter:blur(8px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+.hero-badge{animation:heroIn 0.8s cubic-bezier(0.16,1,0.3,1) both 0.1s}
+.hero h1{animation:heroIn 0.8s cubic-bezier(0.16,1,0.3,1) both 0.25s}
+.hero p{animation:heroIn 0.8s cubic-bezier(0.16,1,0.3,1) both 0.4s}
+.hero-actions{animation:heroIn 0.8s cubic-bezier(0.16,1,0.3,1) both 0.55s}
+@keyframes orbDrift{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-15px)}}
+.hero-bg .orb-1{animation:orbDrift 20s ease-in-out infinite}
+.hero-bg .orb-2{animation:orbDrift 25s ease-in-out infinite -8s}
+.hero-bg .orb-1,.hero-bg .orb-2{opacity:0.15}
+.btn-primary{background:linear-gradient(135deg,#1A1A1A 0%,#2D2D2D 100%)}
+.coach-bubble.from-coach{border-left:2px solid var(--m1)}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="navGrad" x1="0" y1="36" x2="36" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#22C55E"/>
+            <stop offset="100%" stop-color="#06B6D4"/>
+          </linearGradient>
+        </defs>
+        <polygon points="18,3.5 30,10.5 30,25 18,32 6,25 6,10.5" fill="none" stroke="url(#navGrad)" stroke-width="1.5" stroke-linejoin="round"/>
+        <circle cx="18" cy="3.5" r="2.5" fill="url(#navGrad)"/><circle cx="30" cy="10.5" r="2.5" fill="url(#navGrad)"/><circle cx="30" cy="25" r="2.5" fill="url(#navGrad)"/><circle cx="18" cy="32" r="2.5" fill="url(#navGrad)"/><circle cx="6" cy="25" r="2.5" fill="url(#navGrad)"/><circle cx="6" cy="10.5" r="2.5" fill="url(#navGrad)"/>
+        <path d="M10,22.5 Q18,22 18,17.5 Q18,13 26,12.5" fill="none" stroke="url(#navGrad)" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="10" cy="22.5" r="1.8" fill="#22C55E"/>
+        <circle cx="18" cy="17.5" r="1.8" fill="#14B8A6"/>
+        <circle cx="26" cy="12.5" r="1.8" fill="#06B6D4"/>
+      </svg>
+      innolab
+    </a>
+    <div class="nav-links">
+      <a href="#how" class="nav-link-text">How it Works</a>
+      <a href="#interfaces" class="nav-link-text">Product</a>
+      <a href="#pricing" class="nav-link-text">Pricing</a>
+      <a href="/landing-zh" class="lang-toggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        中文
+      </a>
+      <a href="/register" class="nav-cta">Get Started Free</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="container hero-content">
+    <div class="hero-badge"><span class="dot"></span>AI-Powered Product Innovation</div>
+    <h1>From a vague idea<br>to an <em>actual product</em></h1>
+    <p>innolab is the AI innovation coach that turns your messy ideas into structured product briefs, visual concepts, and working prototypes.</p>
+    <div class="hero-actions">
+      <a href="/register" class="btn-primary">Start Your Innovation Journey</a>
+      <a href="#how" class="btn-secondary">See How It Works</a>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<div class="social-proof">
+  <div class="container">
+    <div class="proof-inner">
+      <div class="proof-item"><div class="proof-num">24</div><div class="proof-label">Innovation Steps</div></div>
+      <div class="proof-item"><div class="proof-num">6</div><div class="proof-label">Phase Framework</div></div>
+      <div class="proof-item"><div class="proof-num">3</div><div class="proof-label">Gate Treasures</div></div>
+      <div class="proof-item"><div class="proof-num">2-3h</div><div class="proof-label">Idea to Opportunity Map</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section class="problem">
+  <div class="container">
+    <div class="problem-grid">
+      <div class="problem-text reveal">
+        <div class="section-label">The Problem</div>
+        <h2>You have an idea.<br>Now what?</h2>
+        <p>Most innovators get stuck between "I have an idea" and "I have a product." They lack the methodology, the AI skills, and the structured process to validate and build.</p>
+        <ul class="pain-list">
+          <li>Don't know if the idea is worth pursuing</li>
+          <li>Can't articulate the value proposition clearly</li>
+          <li>No structured way to validate assumptions</li>
+          <li>Gap between strategy documents and actual prototypes</li>
+          <li>Expensive consultants for what AI can now guide</li>
+        </ul>
+      </div>
+      <div class="problem-visual reveal reveal-delay-1">
+        <div class="funnel-vis">
+          <div class="funnel-stage s1">
+            <div class="funnel-icon i1">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            </div>
+            <div>
+              <div class="funnel-label">Phase 1-2: Discover & Define</div>
+              <div class="funnel-sub">Trends, Users, Needs, Opportunities</div>
+            </div>
+          </div>
+          <div class="funnel-arrow">&#8595;</div>
+          <div class="funnel-stage s2">
+            <div class="funnel-icon i2">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg>
+            </div>
+            <div>
+              <div class="funnel-label">Phase 3-4: Ideate & Develop</div>
+              <div class="funnel-sub">Creativity, MVP, Prototype, Launch</div>
+            </div>
+          </div>
+          <div class="funnel-arrow">&#8595;</div>
+          <div class="funnel-stage s3">
+            <div class="funnel-icon i3">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div>
+              <div class="funnel-label">Phase 5-6: Validate & Evolve</div>
+              <div class="funnel-sub">Data, PMF, Growth, Scale</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how">
+  <div class="container">
+    <div class="section-label" style="text-align:center">How It Works</div>
+    <h2>Three phases.<br>One innovation engine.</h2>
+    <p class="subtitle">Each phase narrows the funnel. From many possibilities to one validated product.</p>
+    <div class="phases-row">
+      <div class="phase-card p1 reveal">
+        <div class="phase-num">01</div>
+        <div class="phase-tag t1">Phase 1-2 / Step 1-8</div>
+        <h3>Discover & Define</h3>
+        <div class="phase-en">From idea to opportunity map</div>
+        <ul class="phase-steps">
+          <li><span class="step-dot p1-dot"></span>Scan trends and market shifts</li>
+          <li><span class="step-dot p1-dot"></span>Capture user voice and pain points</li>
+          <li><span class="step-dot p1-dot"></span>Build personas with Jobs-to-be-Done</li>
+          <li><span class="step-dot p1-dot"></span>Filter needs with KANO model</li>
+          <li><span class="step-dot p1-dot"></span>Analyze competitors and find white space</li>
+          <li><span class="step-dot p1-dot"></span>Define value proposition</li>
+          <li><span class="step-dot p1-dot"></span>Craft one-line concept</li>
+          <li><span class="step-dot p1-dot"></span>Map all product opportunities</li>
+        </ul>
+        <div class="phase-output">
+          <div class="output-label">Gate 1 Treasure</div>
+          <div class="output-val">Product Opportunity Map + Concept Designs</div>
+        </div>
+      </div>
+      <div class="phase-card p2 reveal reveal-delay-1">
+        <div class="phase-num">02</div>
+        <div class="phase-tag t2">Phase 3-4 / Step 9-16</div>
+        <h3>Ideate & Develop</h3>
+        <div class="phase-en">From one direction to MVP</div>
+        <ul class="phase-steps">
+          <li><span class="step-dot p2-dot"></span>Explode ideas with SCAMPER</li>
+          <li><span class="step-dot p2-dot"></span>Score and filter with RICE</li>
+          <li><span class="step-dot p2-dot"></span>Match supply and demand</li>
+          <li><span class="step-dot p2-dot"></span>Select MVP type with LEAP</li>
+          <li><span class="step-dot p2-dot"></span>Design experiments</li>
+          <li><span class="step-dot p2-dot"></span>Map user experience journey</li>
+          <li><span class="step-dot p2-dot"></span>Build interactive prototype</li>
+          <li><span class="step-dot p2-dot"></span>Prepare for first launch</li>
+        </ul>
+        <div class="phase-output">
+          <div class="output-label">Gate 2 Treasure</div>
+          <div class="output-val">MVP Demo + PRD Document</div>
+        </div>
+      </div>
+      <div class="phase-card p3 reveal reveal-delay-2">
+        <div class="phase-num">03</div>
+        <div class="phase-tag t3">Phase 5-6 / Step 17-24</div>
+        <h3>Validate & Evolve</h3>
+        <div class="phase-en">From launch to growth</div>
+        <ul class="phase-steps">
+          <li><span class="step-dot p3-dot"></span>Set up data dashboards</li>
+          <li><span class="step-dot p3-dot"></span>Validate or kill hypotheses</li>
+          <li><span class="step-dot p3-dot"></span>Define success metrics</li>
+          <li><span class="step-dot p3-dot"></span>Diagnose Product-Market Fit</li>
+          <li><span class="step-dot p3-dot"></span>Make pivot/persist decisions</li>
+          <li><span class="step-dot p3-dot"></span>Design growth loops</li>
+          <li><span class="step-dot p3-dot"></span>Plan evolution roadmap</li>
+          <li><span class="step-dot p3-dot"></span>Prepare for scale</li>
+        </ul>
+        <div class="phase-output">
+          <div class="output-label">Gate 3 Treasure</div>
+          <div class="output-val">Iteration PRD + Growth Playbook</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERFACES -->
+<section class="interfaces" id="interfaces">
+  <div class="container">
+    <div class="section-label">The Product</div>
+    <h2>Three interfaces.<br>One seamless experience.</h2>
+
+    <!-- A: Dashboard -->
+    <div class="interface-block reveal">
+      <div class="if-header">
+        <div class="if-letter">A</div>
+        <div class="if-info">
+          <h3>Project Dashboard</h3>
+          <p>Your innovation control center. See all 24 steps, track progress, and watch your product take shape step by step. Each completed card shows a visual preview of its output.</p>
+        </div>
+      </div>
+      <div class="if-preview">
+        <div class="dash-preview">
+          <div class="dash-header">
+            <div class="dash-title">BrewMind - Specialty Coffee Subscription</div>
+            <div class="dash-credits">Credits: 1,280</div>
+          </div>
+          <div class="dash-grid">
+            <div class="dash-phase dp1">Phase 1: Discover</div>
+            <div class="dash-phase dp2">Phase 2: Define</div>
+            <div class="dash-step done"><div class="ds-num">01</div>Trends</div>
+            <div class="dash-step done"><div class="ds-num">02</div>VOC</div>
+            <div class="dash-step done"><div class="ds-num">03</div>Persona</div>
+            <div class="dash-step done"><div class="ds-num">04</div>Needs</div>
+            <div class="dash-step active"><div class="ds-num">05</div>Compete</div>
+            <div class="dash-step"><div class="ds-num">06</div>Value</div>
+            <div class="dash-step"><div class="ds-num">07</div>Concept</div>
+            <div class="dash-step"><div class="ds-num">08</div>Map</div>
+            <div class="dash-gate ready">GATE 1 &mdash; Choose Your Product Direction</div>
+            <div class="dash-phase dp3">Phase 3: Ideate</div>
+            <div class="dash-phase dp4">Phase 4: Develop</div>
+            <div class="dash-step"><div class="ds-num">09</div>Ideate</div>
+            <div class="dash-step"><div class="ds-num">10</div>Filter</div>
+            <div class="dash-step"><div class="ds-num">11</div>Match</div>
+            <div class="dash-step"><div class="ds-num">12</div>MVP</div>
+            <div class="dash-step"><div class="ds-num">13</div>Experi.</div>
+            <div class="dash-step"><div class="ds-num">14</div>Journey</div>
+            <div class="dash-step"><div class="ds-num">15</div>Proto.</div>
+            <div class="dash-step"><div class="ds-num">16</div>Launch</div>
+            <div class="dash-gate mid">GATE 2 &mdash; Generate Your MVP</div>
+            <div class="dash-phase dp5">Phase 5: Validate</div>
+            <div class="dash-phase dp6">Phase 6: Evolve</div>
+            <div class="dash-step"><div class="ds-num">17</div>Data</div>
+            <div class="dash-step"><div class="ds-num">18</div>Hypo.</div>
+            <div class="dash-step"><div class="ds-num">19</div>Metric</div>
+            <div class="dash-step"><div class="ds-num">20</div>PMF</div>
+            <div class="dash-step"><div class="ds-num">21</div>Pivot</div>
+            <div class="dash-step"><div class="ds-num">22</div>Growth</div>
+            <div class="dash-step"><div class="ds-num">23</div>Road.</div>
+            <div class="dash-step"><div class="ds-num">24</div>Scale</div>
+            <div class="dash-gate final">GATE 3 &mdash; Complete Business Loop</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B: Workspace -->
+    <div class="interface-block reveal">
+      <div class="if-header">
+        <div class="if-letter">B</div>
+        <div class="if-info">
+          <h3>Innovation Workspace</h3>
+          <p>Your AI innovation coach drives the conversation through a structured progress bar. You just answer. The right panel captures consensus keywords in real-time as you align with the coach.</p>
+        </div>
+      </div>
+      <div class="if-preview">
+        <div class="ws-preview">
+          <div class="ws-left">
+            <div class="ws-step-tag">Step 5 of 24</div>
+            <div class="ws-step-name">Competitor Analysis</div>
+            <div class="ws-objective">Identify 3-5 competitors and find your differentiation space using FACT framework.</div>
+            <div style="margin-top:16px">
+              <div style="font-size:10px;color:rgba(255,255,255,0.25);font-weight:600;letter-spacing:0.06em;margin-bottom:8px">FRAMEWORK</div>
+              <div style="font-size:11px;color:rgba(255,255,255,0.45);line-height:1.5">F - Features<br>A - Advantage<br>C - Channel<br>T - Target</div>
+            </div>
+            <div class="ws-progress">
+              <div class="ws-progress-label"><span>Progress</span><span>3/5</span></div>
+              <div class="ws-progress-bar"><div class="ws-progress-fill"></div></div>
+            </div>
+          </div>
+          <div class="ws-center">
+            <div class="ws-chat">
+              <div class="ws-msg coach">Based on what you described, your main competitors are platform-based insurance sellers. Who are the top 3 platforms your users might choose instead of you?</div>
+              <div class="ws-msg user">Ant Insurance on Alipay is the biggest. Then there's Huize for smart recommendations, and Xiaoyusan for price comparison.</div>
+              <div class="ws-msg coach">Good. Now for each one - what's their core advantage? What can they do that you currently can't?</div>
+              <div class="ws-msg user">Ant has massive traffic. Huize has AI-powered product matching. Xiaoyusan has transparent price comparison.</div>
+              <div class="ws-msg coach">Interesting. None of them combine "insurance interpretation" with "travel companionship." That's your white space. Let me update the competitive map.</div>
+            </div>
+            <div class="ws-input">Type your response...</div>
+          </div>
+          <div class="ws-right">
+            <div class="ws-right-title">Consensus Keywords</div>
+            <div class="ws-keyword"><div class="kw-check">&#10003;</div>3 core competitors identified</div>
+            <div class="ws-keyword"><div class="kw-check">&#10003;</div>FACT analysis for Ant Insurance</div>
+            <div class="ws-keyword"><div class="kw-check">&#10003;</div>FACT analysis for Huize</div>
+            <div class="ws-keyword pending"><div class="kw-check"></div>FACT analysis for Xiaoyusan</div>
+            <div class="ws-keyword pending"><div class="kw-check"></div>White space definition</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C: Gate Treasure -->
+    <div class="interface-block reveal">
+      <div class="if-header">
+        <div class="if-letter">C</div>
+        <div class="if-info">
+          <h3>Gate Treasure</h3>
+          <p>Milestone deliverables you can download, version, and regenerate. Each Gate produces different treasures - reports, visual concepts, code, and prototypes. Swipe between gates.</p>
+        </div>
+      </div>
+      <div class="if-preview">
+        <div class="gate-preview">
+          <div class="gate-card g1">
+            <div class="gc-dl">&#8595;</div>
+            <div class="gc-badge">Gate 1 Treasure</div>
+            <div class="gc-title">Product Opportunity Map</div>
+            <div class="gc-desc">Complete analysis from Phase 1-2. Includes all structured outputs and product direction recommendations.</div>
+            <div class="gc-items">
+              <div class="gc-item"><span class="gc-icon">&#9724;</span>Opportunity Map Report (PDF)</div>
+              <div class="gc-item"><span class="gc-icon">&#9724;</span>8 Step Output Cards (Visual)</div>
+              <div class="gc-item"><span class="gc-icon">&#9724;</span>Concept Design Mockups (PNG)</div>
+              <div class="gc-item"><span class="gc-icon">&#9724;</span>Value Proposition Canvas</div>
+            </div>
+            <div class="gc-versions">
+              <span class="gc-ver current">V2</span>
+              <span class="gc-ver">V1</span>
+            </div>
+          </div>
+          <div class="gate-card g2">
+            <div class="gc-dl">&#8595;</div>
+            <div class="gc-badge">Gate 2 Treasure</div>
+            <div class="gc-title">MVP Demo + PRD</div>
+            <div class="gc-desc">Working prototype and product requirements document generated from your validated ideas.</div>
+            <div class="gc-items">
+              <div class="gc-item"><span class="gc-icon">&#9724;</span>Interactive MVP Demo (HTML)</div>
+              <div class="gc-item"><span class="gc-icon">&#9724;</span>PRD Document (PDF)</div>
+              <div class="gc-item"><span class="gc-icon">&#9724;</span>User Journey Map (Visual)</div>
+              <div class="gc-item"><span class="gc-icon">&#9724;</span>Source Code Package (ZIP)</div>
+            </div>
+            <div class="gc-versions">
+              <span class="gc-ver current">V1</span>
+            </div>
+          </div>
+          <div class="gate-card g3">
+            <div class="gc-dl">&#8595;</div>
+            <div class="gc-badge">Gate 3 Treasure</div>
+            <div class="gc-title">Growth Playbook</div>
+            <div class="gc-desc">Iteration plan, business model canvas, and growth strategy based on your real market data.</div>
+            <div class="gc-items">
+              <div class="gc-item"><span class="gc-icon">&#9724;</span>Iteration PRD (PDF)</div>
+              <div class="gc-item"><span class="gc-icon">&#9724;</span>PMF Diagnostic Report</div>
+              <div class="gc-item"><span class="gc-icon">&#9724;</span>Business Model Canvas</div>
+              <div class="gc-item"><span class="gc-icon">&#9724;</span>Growth Loop Design</div>
+            </div>
+            <div class="gc-versions">
+              <span class="gc-ver" style="color:rgba(255,255,255,0.12)">Locked</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI COACH -->
+<section class="coach">
+  <div class="container">
+    <div class="coach-grid">
+      <div class="coach-text reveal">
+        <div class="section-label">AI Innovation Coach</div>
+        <h2>Not a chatbot.<br>A coach with standards.</h2>
+        <p>Built on the expertise of product innovation consultants with 10+ years of methodology, the AI coach doesn't just answer - it challenges, structures, and holds you accountable.</p>
+        <div class="coach-features">
+          <div class="coach-feat">
+            <div class="coach-feat-icon cf1">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div>
+              <h4>Extracts Structure from Chaos</h4>
+              <p>Turns your messy descriptions into frameworks, canvases, and visual cards.</p>
+            </div>
+          </div>
+          <div class="coach-feat">
+            <div class="coach-feat-icon cf2">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <h4>Quality Gates at Every Step</h4>
+              <p>Won't let you proceed with shallow work. Rates your output and pushes back when needed.</p>
+            </div>
+          </div>
+          <div class="coach-feat">
+            <div class="coach-feat-icon cf3">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <div>
+              <h4>Progress-Driven Guidance</h4>
+              <p>Follows a structured progress bar. You just answer the questions. The coach drives.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="coach-visual reveal reveal-delay-1">
+        <div class="coach-card">
+          <div class="coach-bubble from-coach">
+            <div class="coach-name">Innovation Coach</div>
+            Wait. You said "we want AI for our insurance app." Let's step back. What's the business logic? Why would a user choose your platform over buying insurance directly on Alipay?
+          </div>
+          <div class="coach-bubble from-user">
+            Because we can interpret the complex terms and tell them what's actually covered and what's not...
+          </div>
+          <div class="coach-bubble from-coach">
+            <div class="coach-name">Innovation Coach</div>
+            Good. That's a real pain point. But "interpretation" is a feature, not a value proposition. What does the user actually GAIN from understanding their insurance better?
+          </div>
+          <div class="coach-quality">
+            <strong>Quality Gate:</strong> Your value proposition is at "Acceptable" level. It describes a feature but not the user outcome. Let's refine: what changes in their behavior after they understand?
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="section-label" style="text-align:center">Pricing</div>
+    <h2>Start free. Scale as you grow.</h2>
+    <p class="subtitle">Credits power your innovation journey. Use them for AI coaching, visual outputs, and Gate Treasures.</p>
+    <div class="pricing-grid">
+      <div class="price-card reveal">
+        <div class="pc-name">Free</div>
+        <div class="pc-price">$0</div>
+        <div class="pc-desc">Try the methodology. See if it clicks.</div>
+        <ul class="pc-features">
+          <li>100 credits included</li>
+          <li>Step 1-8 accessible</li>
+          <li>MiniMax AI engine</li>
+          <li>Basic step outputs</li>
+          <li>1 project</li>
+        </ul>
+        <a href="/register" class="pc-btn btn-outline">Get Started</a>
+      </div>
+      <div class="price-card featured reveal reveal-delay-1">
+        <div class="pc-name">Premium</div>
+        <div class="pc-price">$19<span>/mo</span></div>
+        <div class="pc-desc">Full journey from idea to MVP.</div>
+        <ul class="pc-features">
+          <li>300 credits/month</li>
+          <li>All 24 steps + 3 Gates</li>
+          <li>MiniMax + Claude 4.6 AI</li>
+          <li>Visual output cards</li>
+          <li>2 projects</li>
+          <li>Version history</li>
+        </ul>
+        <a href="/register" class="pc-btn btn-dark">Start Premium</a>
+      </div>
+      <div class="price-card reveal reveal-delay-2">
+        <div class="pc-name">Flagship</div>
+        <div class="pc-price">$99<span>/mo</span></div>
+        <div class="pc-desc">Full transparency. Maximum power.</div>
+        <ul class="pc-features">
+          <li>1,600 credits/month</li>
+          <li>All 24 steps + 3 Gates</li>
+          <li>Claude 4.6 priority access</li>
+          <li>Coach reasoning visible (CoT)</li>
+          <li>5 projects</li>
+          <li>Credit add-ons available</li>
+        </ul>
+        <a href="/register" class="pc-btn btn-outline">Go Flagship</a>
+      </div>
+      <div class="price-card reveal reveal-delay-3">
+        <div class="pc-name">Business</div>
+        <div class="pc-price">Custom</div>
+        <div class="pc-desc">Teams innovating together.</div>
+        <ul class="pc-features">
+          <li>Shared team credits</li>
+          <li>Multi-user per project</li>
+          <li>All Flagship features</li>
+          <li>Admin dashboard</li>
+          <li>Unlimited projects</li>
+          <li>Dedicated support</li>
+        </ul>
+        <a href="/register" class="pc-btn btn-outline">Contact Sales</a>
+      </div>
+    </div>
+    <p class="pricing-note">All plans include <strong>dual AI engines</strong>: MiniMax (1 credit/reply) for rapid exploration, Claude 4.6 (5 credits/reply) for deep analysis. <strong>Add-on credits</strong> available anytime.</p>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-card reveal">
+      <h2>Your next product starts<br>with a conversation.</h2>
+      <p>No methodology expertise needed. No AI skills required.<br>Just bring your idea. The coach handles the rest.</p>
+      <a href="/register" class="btn-light">Start Your Innovation Journey</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <svg width="24" height="24" viewBox="0 0 36 36" fill="none">
+          <defs><linearGradient id="fGrad" x1="0" y1="36" x2="36" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22C55E"/><stop offset="100%" stop-color="#06B6D4"/></linearGradient></defs>
+          <polygon points="18,3.5 30,10.5 30,25 18,32 6,25 6,10.5" fill="none" stroke="url(#fGrad)" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="18" cy="3.5" r="2.8" fill="url(#fGrad)"/><circle cx="30" cy="10.5" r="2.8" fill="url(#fGrad)"/><circle cx="30" cy="25" r="2.8" fill="url(#fGrad)"/><circle cx="18" cy="32" r="2.8" fill="url(#fGrad)"/><circle cx="6" cy="25" r="2.8" fill="url(#fGrad)"/><circle cx="6" cy="10.5" r="2.8" fill="url(#fGrad)"/>
+          <path d="M10,22.5 Q18,22 18,17.5 Q18,13 26,12.5" fill="none" stroke="url(#fGrad)" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="10" cy="22.5" r="2" fill="#22C55E"/><circle cx="18" cy="17.5" r="2" fill="#14B8A6"/><circle cx="26" cy="12.5" r="2" fill="#06B6D4"/>
+        </svg>
+        innolab
+      </div>
+      <div class="footer-meta">
+        <div class="footer-links">
+          <a href="#">Product</a>
+          <a href="#">Pricing</a>
+          <a href="#">About</a>
+          <a href="#">Contact</a>
+        </div>
+        <div class="footer-brand">A Genesis Innovel product</div>
+      </div>
+      <div class="footer-right">
+        <div class="footer-social">
+          <!-- YouTube -->
+          <a href="#" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          </a>
+          <!-- TikTok -->
+          <a href="#" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.87a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.01-.3z"/></svg>
+          </a>
+          <!-- X / Twitter -->
+          <a href="#" aria-label="X">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+        </div>
+        <div class="footer-copy">&copy; 2026 innolab. All rights reserved.</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Nav scroll behavior
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+reveals.forEach(el => observer.observe(el));
+
+// Gate card horizontal scroll with drag
+const gatePreview = document.querySelector('.gate-preview');
+if (gatePreview) {
+  let isDown = false, startX, scrollLeft;
+  gatePreview.addEventListener('mousedown', e => {
+    isDown = true; startX = e.pageX - gatePreview.offsetLeft; scrollLeft = gatePreview.scrollLeft;
+  });
+  gatePreview.addEventListener('mouseleave', () => isDown = false);
+  gatePreview.addEventListener('mouseup', () => isDown = false);
+  gatePreview.addEventListener('mousemove', e => {
+    if (!isDown) return; e.preventDefault();
+    const x = e.pageX - gatePreview.offsetLeft;
+    gatePreview.scrollLeft = scrollLeft - (x - startX) * 1.5;
+  });
+}
+</script>
+</body>
+</html>
