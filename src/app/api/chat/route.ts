@@ -4,7 +4,7 @@ import { createServerSupabase } from '@/lib/supabase/server'
 import { getStepDef, CREDIT_COSTS, TIER_LIMITS } from '@/config/steps'
 import { getStepPrompt } from '@/config/prompts'
 import { buildStepSystemPrompt, type AiMode } from '@/config/prompts/base'
-import { isDemo, DEMO_PROFILE, DEMO_PROJECTS } from '@/lib/demo'
+import { isDemo, DEMO_PROFILE, getDemoProject } from '@/lib/demo'
 
 const claude = createAnthropic({
   apiKey: process.env.INNOLAB_ANTHROPIC_API_KEY ?? '',
@@ -40,10 +40,9 @@ export async function POST(req: Request) {
 
   if (isDemo()) {
     // Demo mode: skip auth, use mock data
-    const project = DEMO_PROJECTS.find(p => p.id === projectId)
-    if (!project) return new Response('Project not found', { status: 404 })
+    const project = getDemoProject(projectId)
     projectName = project.name
-    projectDescription = project.description
+    projectDescription = project.description ?? ''
     credits = DEMO_PROFILE.credits
     tier = DEMO_PROFILE.tier
   } else {

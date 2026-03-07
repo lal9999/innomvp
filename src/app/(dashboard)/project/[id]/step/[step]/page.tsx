@@ -3,7 +3,7 @@ import { createServerSupabase } from '@/lib/supabase/server'
 import { getStepDef, TIER_LIMITS } from '@/config/steps'
 import type { PreviousStepInsight } from '@/components/chat/consensus-sidebar'
 import { StepWorkspace } from '@/components/step/step-workspace'
-import { isDemo, DEMO_PROJECTS, DEMO_PROFILE, getDemoStepResults, DEMO_CONVERSATION } from '@/lib/demo'
+import { isDemo, getDemoProject, DEMO_PROFILE, getDemoStepResults, DEMO_CONVERSATION } from '@/lib/demo'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,8 +20,7 @@ export default async function StepPage({
   }
 
   if (isDemo()) {
-    const project = DEMO_PROJECTS.find(p => p.id === id)
-    if (!project) redirect('/dashboard')
+    const project = getDemoProject(id)
     const stepDef = getStepDef(stepNumber)
     const stepResults = getDemoStepResults(id)
     const sr = stepResults.find(s => s.step_number === stepNumber)
@@ -39,7 +38,7 @@ export default async function StepPage({
       .filter(s => s.keywords.length > 0)
     return (
       <StepWorkspace
-        project={project!}
+        project={project}
         stepDef={stepDef}
         stepResultId={sr?.id ?? `demo-sr-${stepNumber}`}
         initialMessages={messages}

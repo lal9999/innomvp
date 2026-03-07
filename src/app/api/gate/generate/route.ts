@@ -3,7 +3,7 @@ import { createAnthropic } from '@ai-sdk/anthropic'
 import { z } from 'zod'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { GATES, STEPS, CREDIT_COSTS } from '@/config/steps'
-import { isDemo, DEMO_PROJECTS, getDemoStepResults } from '@/lib/demo'
+import { isDemo, getDemoProject, getDemoStepResults } from '@/lib/demo'
 
 const claude = createAnthropic({
   apiKey: process.env.INNOLAB_ANTHROPIC_API_KEY ?? '',
@@ -239,10 +239,9 @@ export async function POST(req: Request) {
   let stepResultsData: Array<{ step_number: number; consensus_keywords: unknown; status: string }> = []
 
   if (isDemo()) {
-    const project = DEMO_PROJECTS.find(p => p.id === projectId)
-    if (!project) return new Response('Not found', { status: 404 })
+    const project = getDemoProject(projectId)
     projectName = project.name
-    projectDescription = project.description
+    projectDescription = project.description ?? ''
 
     const gateDef = GATES.find(g => g.number === gateNumber)!
     const prevGate = GATES.find(g => g.number === gateNumber - 1)

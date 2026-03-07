@@ -318,10 +318,9 @@ export const DEMO_CONVERSATION = {
   updated_at: '2026-02-10T10:02:00Z',
 }
 
-// ─── Helper: get project with relations ────
-export function getDemoProjectWithRelations(projectId: string, nameOverride?: string, descOverride?: string) {
-  const existing = DEMO_PROJECTS.find(p => p.id === projectId)
-  const project = existing ?? {
+// ─── Helper: get project (basic, no relations) ────
+export function getDemoProject(projectId: string, nameOverride?: string, descOverride?: string) {
+  return DEMO_PROJECTS.find(p => p.id === projectId) ?? {
     id: projectId,
     user_id: DEMO_USER_ID,
     name: nameOverride || '新建项目',
@@ -331,6 +330,11 @@ export function getDemoProjectWithRelations(projectId: string, nameOverride?: st
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   }
+}
+
+// ─── Helper: get project with relations ────
+export function getDemoProjectWithRelations(projectId: string, nameOverride?: string, descOverride?: string) {
+  const project = getDemoProject(projectId, nameOverride, descOverride)
   return {
     ...project,
     step_results: getDemoStepResults(projectId),

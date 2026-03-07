@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { GATES, STEPS } from '@/config/steps'
 import { GateReview } from '@/components/gate/gate-review'
-import { isDemo, DEMO_PROJECTS, DEMO_PROFILE, getDemoStepResults, getDemoGateDecisions } from '@/lib/demo'
+import { isDemo, getDemoProject, DEMO_PROFILE, getDemoStepResults, getDemoGateDecisions } from '@/lib/demo'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,8 +19,7 @@ export default async function GatePage({
   }
 
   if (isDemo()) {
-    const project = DEMO_PROJECTS.find(p => p.id === id)
-    if (!project) redirect('/dashboard')
+    const project = getDemoProject(id)
 
     const gates = getDemoGateDecisions(id)
     const gateDecision = gates.find(g => g.gate_number === gateNumber)
