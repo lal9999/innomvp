@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Separator } from '@/components/ui/separator'
 import { Logo } from '@/components/logo'
 
-const isClientDemo = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').includes('placeholder')
+const isClientDemo = !process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder')
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')

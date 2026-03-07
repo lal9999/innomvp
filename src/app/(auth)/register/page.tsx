@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Logo } from '@/components/logo'
 import { Ticket } from 'lucide-react'
 
-const isClientDemo = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').includes('placeholder')
+const isClientDemo = !process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder')
 
 export default function RegisterPage() {
   const [inviteCode, setInviteCode] = useState('')
