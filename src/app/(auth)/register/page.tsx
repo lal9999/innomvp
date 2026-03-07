@@ -11,6 +11,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Logo } from '@/components/logo'
 import { Ticket } from 'lucide-react'
 
+const isClientDemo = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').includes('placeholder')
+
 export default function RegisterPage() {
   const [inviteCode, setInviteCode] = useState('')
   const [name, setName] = useState('')
@@ -46,6 +48,13 @@ export default function RegisterPage() {
       return
     }
 
+    // Demo mode: skip Supabase, simulate success
+    if (isClientDemo) {
+      setSuccess(true)
+      setLoading(false)
+      return
+    }
+
     // Step 2: Register with Supabase
     const { error } = await supabase.auth.signUp({
       email,
@@ -73,14 +82,17 @@ export default function RegisterPage() {
             <div className="flex justify-center mb-4">
               <Logo size={48} />
             </div>
-            <CardTitle className="text-2xl">验证邮箱</CardTitle>
+            <CardTitle className="text-2xl">{isClientDemo ? '注册成功' : '验证邮箱'}</CardTitle>
             <CardDescription>
-              我们已向 <span className="font-medium text-foreground">{email}</span> 发送验证链接，请查收邮箱完成注册。
+              {isClientDemo
+                ? '演示模式注册成功，点击下方按钮进入登录页面。'
+                : <>我们已向 <span className="font-medium text-foreground">{email}</span> 发送验证链接，请查收邮箱完成注册。</>
+              }
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Button variant="outline" className="w-full" onClick={() => router.push('/login')}>
-              返回登录
+            <Button variant={isClientDemo ? 'default' : 'outline'} className="w-full" onClick={() => { isClientDemo ? (window.location.href = '/login') : router.push('/login') }}>
+              {isClientDemo ? '前往登录' : '返回登录'}
             </Button>
           </CardContent>
         </Card>

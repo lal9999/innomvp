@@ -15,8 +15,8 @@ const DEMO_PROJECT2_ID = '00000000-0000-0000-0000-000000000020'
 // ─── Mock User ─────────────────────────────
 export const DEMO_USER = {
   id: DEMO_USER_ID,
-  email: 'demo@innolab.ai',
-  user_metadata: { name: '演示用户' },
+  email: 'zhaolin@innovel.ai',
+  user_metadata: { name: '李兆霖' },
   app_metadata: {},
   aud: 'authenticated',
   created_at: '2026-01-01T00:00:00Z',
@@ -24,11 +24,11 @@ export const DEMO_USER = {
 
 export const DEMO_PROFILE = {
   id: DEMO_USER_ID,
-  email: 'demo@innolab.ai',
-  name: '演示用户',
+  email: 'zhaolin@innovel.ai',
+  name: '李兆霖',
   avatar_url: null,
-  tier: 'premium' as const,
-  credits: 88,
+  tier: 'flagship' as const,
+  credits: 5000,
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-03-01T00:00:00Z',
 }

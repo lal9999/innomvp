@@ -8,10 +8,10 @@ function isDemoMode(): boolean {
 export async function updateSession(request: NextRequest) {
   // Demo mode: skip all auth checks, allow free navigation
   if (isDemoMode()) {
-    // Rewrite root to dashboard (avoids HTTP redirect that breaks path-based proxies)
+    // Root → landing page so users experience the full flow
     if (request.nextUrl.pathname === '/') {
       const url = request.nextUrl.clone()
-      url.pathname = '/dashboard'
+      url.pathname = '/landing-zh'
       return NextResponse.rewrite(url)
     }
     return NextResponse.next({ request })

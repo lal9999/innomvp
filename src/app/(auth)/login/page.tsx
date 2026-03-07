@@ -11,6 +11,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Separator } from '@/components/ui/separator'
 import { Logo } from '@/components/logo'
 
+const isClientDemo = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').includes('placeholder')
+
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -24,6 +26,12 @@ export default function LoginPage() {
     setLoading(true)
     setError(null)
 
+    // Demo mode: skip Supabase, go directly to dashboard
+    if (isClientDemo) {
+      window.location.href = '/dashboard'
+      return
+    }
+
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) {
       setError(error.message)
@@ -35,6 +43,12 @@ export default function LoginPage() {
   }
 
   async function handleOAuthLogin(provider: 'google' | 'github') {
+    // Demo mode: skip OAuth, go directly to dashboard
+    if (isClientDemo) {
+      window.location.href = '/dashboard'
+      return
+    }
+
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: { redirectTo: `${window.location.origin}/auth/callback` },
