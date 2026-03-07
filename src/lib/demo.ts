@@ -232,7 +232,8 @@ export function getDemoStepResults(projectId: string) {
       makeStepResult(projectId, 3, 'active'),
     ]
   }
-  return []
+  // User-created demo project: start from step 1
+  return [makeStepResult(projectId, 1, 'active')]
 }
 
 // ─── Mock Gate Decisions ───────────────────
@@ -318,9 +319,18 @@ export const DEMO_CONVERSATION = {
 }
 
 // ─── Helper: get project with relations ────
-export function getDemoProjectWithRelations(projectId: string) {
-  const project = DEMO_PROJECTS.find(p => p.id === projectId)
-  if (!project) return null
+export function getDemoProjectWithRelations(projectId: string, nameOverride?: string, descOverride?: string) {
+  const existing = DEMO_PROJECTS.find(p => p.id === projectId)
+  const project = existing ?? {
+    id: projectId,
+    user_id: DEMO_USER_ID,
+    name: nameOverride || '新建项目',
+    description: descOverride || null,
+    current_step: 1,
+    status: 'active',
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  }
   return {
     ...project,
     step_results: getDemoStepResults(projectId),

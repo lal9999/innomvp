@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Plus, FolderKanban, Trash2, MoreHorizontal } from 'lucide-react'
@@ -27,7 +27,7 @@ import { Label } from '@/components/ui/label'
 import { getPhaseForStep, getStepDef } from '@/config/steps'
 import { DEMO_PROJECTS } from '@/lib/demo'
 
-const isClientDemo = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').includes('placeholder')
+const isClientDemo = !process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder')
 
 const PROJECT_TEMPLATES = [
   { label: '消费科技', name: '智能家居助手', desc: '基于AI的家居场景自动化产品' },
@@ -36,16 +36,29 @@ const PROJECT_TEMPLATES = [
   { label: '教育科技', name: '智能学习助手', desc: '个性化学习路径推荐与辅导' },
 ]
 
+function getDemoProjectsWithLocal() {
+  const stored = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('innolab-demo-projects') || '[]') : []
+  return [...DEMO_PROJECTS, ...stored]
+}
+
 export default function ProjectsPage() {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
+  const [localProjects, setLocalProjects] = useState(DEMO_PROJECTS as typeof DEMO_PROJECTS)
+
+  // Load localStorage projects on mount (demo mode only)
+  useEffect(() => {
+    if (isClientDemo) {
+      setLocalProjects(getDemoProjectsWithLocal())
+    }
+  }, [])
 
   const { data: trpcProjects, refetch } = trpc.project.list.useQuery(undefined, {
     enabled: !isClientDemo,
   })
-  const projects = isClientDemo ? DEMO_PROJECTS : trpcProjects
+  const projects = isClientDemo ? localProjects : trpcProjects
   const createMutation = trpc.project.create.useMutation({
     onSuccess: (data) => {
       setOpen(false)
@@ -61,6 +74,18 @@ export default function ProjectsPage() {
 
   function handleCreate(e: React.FormEvent) {
     e.preventDefault()
+    if (isClientDemo) {
+      const id = crypto.randomUUID()
+      // Store project info in cookie so server component can read it
+      document.cookie = `demo_project_${id}=${encodeURIComponent(JSON.stringify({ name, description: description || null }))}; path=/; max-age=31536000`
+      // Store in localStorage for project list
+      const stored = JSON.parse(localStorage.getItem('innolab-demo-projects') || '[]')
+      stored.push({ id, name, description: description || null, current_step: 1, status: 'active', created_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+      localStorage.setItem('innolab-demo-projects', JSON.stringify(stored))
+      setOpen(false)
+      window.location.href = `/project/${id}`
+      return
+    }
     createMutation.mutate({ name, description: description || undefined })
   }
 

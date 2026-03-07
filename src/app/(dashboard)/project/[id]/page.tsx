@@ -9,8 +9,20 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const { id } = await params
 
   if (isDemo()) {
-    const project = getDemoProjectWithRelations(id)
-    if (!project) redirect('/dashboard')
+    // Read project name from cookie (set by client on creation)
+    const { cookies } = await import('next/headers')
+    const cookieStore = await cookies()
+    const projectCookie = cookieStore.get(`demo_project_${id}`)
+    let nameOverride: string | undefined
+    let descOverride: string | undefined
+    if (projectCookie) {
+      try {
+        const info = JSON.parse(decodeURIComponent(projectCookie.value))
+        nameOverride = info.name
+        descOverride = info.description
+      } catch { /* ignore */ }
+    }
+    const project = getDemoProjectWithRelations(id, nameOverride, descOverride)
     return <ProjectWorkspace project={project} tier={DEMO_PROFILE.tier} credits={DEMO_PROFILE.credits} />
   }
 
