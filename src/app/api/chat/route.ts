@@ -39,8 +39,20 @@ export async function POST(req: Request) {
   let tier = 'premium'
 
   if (isDemo()) {
-    // Demo mode: skip auth, use mock data
-    const project = getDemoProject(projectId)
+    // Demo mode: skip auth, use mock data with cookie fallback for project name
+    const { cookies } = await import('next/headers')
+    const cookieStore = await cookies()
+    const projectCookie = cookieStore.get(`demo_project_${projectId}`)
+    let nameOverride: string | undefined
+    let descOverride: string | undefined
+    if (projectCookie) {
+      try {
+        const info = JSON.parse(decodeURIComponent(projectCookie.value))
+        nameOverride = info.name
+        descOverride = info.description
+      } catch { /* ignore */ }
+    }
+    const project = getDemoProject(projectId, nameOverride, descOverride)
     projectName = project.name
     projectDescription = project.description ?? ''
     credits = DEMO_PROFILE.credits

@@ -11,6 +11,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
 import type { GateDef, StepDef } from '@/config/steps'
 import { PHASES, getStepDef } from '@/config/steps'
+
+const isClientDemo = !process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder')
 // Gate 1 components
 import { OpportunityMap } from './opportunity-map'
 import { ConceptCard } from './concept-card'
@@ -319,6 +321,16 @@ export function GateReview({
     }
     setDeciding(true)
     try {
+      if (isClientDemo) {
+        // Demo mode: show success and navigate without API call
+        toast.success(
+          decision === 'go' ? 'Gate 通过！继续前进' :
+          decision === 'pivot' ? 'Gate 通过（调整方向）' :
+          '项目已归档'
+        )
+        router.push(`/project/${project.id}`)
+        return
+      }
       const res = await fetch('/api/trpc/gate.decide', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

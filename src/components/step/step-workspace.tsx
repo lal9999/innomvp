@@ -20,6 +20,8 @@ import { createClient } from '@/lib/supabase/client'
 import { parseStructuredOutput, mergeKeywords } from '@/lib/parse-structured'
 import { toast } from 'sonner'
 
+const isClientDemo = !process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder')
+
 // Starter suggestions per step (first 2-3 topics to guide the user)
 const STEP_SUGGESTIONS: Record<number, string[]> = {
   1: ['我想做一个面向年轻人的产品', '帮我分析这个行业的趋势', '我有一个想法但不确定方向'],
@@ -115,8 +117,32 @@ export function StepWorkspace({
           )
         }
 
-        // Persist to Supabase
-        if (stepResultId) {
+        // Step completion (UI state regardless of demo/real)
+        if (structuredData.step_completed) {
+          setStepCompleted(true)
+          const gate = getGateAfterStep(stepDef.number)
+          if (gate) {
+            toast.success(`恭喜完成阶段探索！`, {
+              description: `${gate.nameZh}已解锁 — 准备进行 Gate ${gate.number} 审查`,
+              duration: 8000,
+              action: {
+                label: '前往 Gate',
+                onClick: () => router.push(`/project/${project.id}`),
+              },
+            })
+          } else {
+            toast.success(`第${String(stepDef.number).padStart(2, '0')}步已完成！`, {
+              description: '继续下一步',
+              action: {
+                label: '下一步',
+                onClick: () => router.push(`/project/${project.id}/step/${stepDef.number + 1}`),
+              },
+            })
+          }
+        }
+
+        // Persist to Supabase (skip in demo mode)
+        if (stepResultId && !isClientDemo) {
           const allMessages = [...messages, message].map(m => ({
             role: m.role,
             content: getMessageText(m),
@@ -153,9 +179,8 @@ export function StepWorkspace({
               .eq('id', stepResultId)
           }
 
-          // Step completion
+          // Step completion DB updates
           if (structuredData.step_completed) {
-            setStepCompleted(true)
             await supabase
               .from('step_results')
               .update({ status: 'done', completed_at: new Date().toISOString() })
@@ -172,34 +197,17 @@ export function StepWorkspace({
             // Check if this step triggers a Gate
             const gate = getGateAfterStep(stepDef.number)
             if (gate) {
-              toast.success(`恭喜完成阶段探索！`, {
-                description: `${gate.nameZh}已解锁 — 准备进行 Gate ${gate.number} 审查`,
-                duration: 8000,
-                action: {
-                  label: '前往 Gate',
-                  onClick: () => router.push(`/project/${project.id}`),
-                },
-              })
-              // Update gate status
               await supabase
                 .from('gate_decisions')
                 .update({ status: 'ready' })
                 .eq('project_id', project.id)
                 .eq('gate_number', gate.number)
-            } else {
-              toast.success(`第${String(stepDef.number).padStart(2, '0')}步已完成！`, {
-                description: '继续下一步',
-                action: {
-                  label: '下一步',
-                  onClick: () => router.push(`/project/${project.id}/step/${stepDef.number + 1}`),
-                },
-              })
             }
           }
         }
       } else {
-        // No structured data — still save conversation
-        if (stepResultId) {
+        // No structured data — still save conversation (skip in demo mode)
+        if (stepResultId && !isClientDemo) {
           const allMessages = [...messages, message].map(m => ({
             role: m.role,
             content: getMessageText(m),
@@ -245,8 +253,8 @@ export function StepWorkspace({
       const updated = prev.map((kw, i) =>
         i === index ? { ...kw, confirmed: !kw.confirmed } : kw
       )
-      // Sync to Supabase
-      if (stepResultId) {
+      // Sync to Supabase (skip in demo mode)
+      if (stepResultId && !isClientDemo) {
         supabase
           .from('step_results')
           .update({ consensus_keywords: updated })

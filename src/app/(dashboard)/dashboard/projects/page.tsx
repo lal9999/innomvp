@@ -221,7 +221,15 @@ export default function ProjectsPage() {
                         className="text-destructive"
                         onClick={() => {
                           if (confirm('确定删除该项目？此操作不可撤销。')) {
-                            deleteMutation.mutate({ id: project.id })
+                            if (isClientDemo) {
+                              const stored = JSON.parse(localStorage.getItem('innolab-demo-projects') || '[]')
+                              const filtered = stored.filter((p: { id: string }) => p.id !== project.id)
+                              localStorage.setItem('innolab-demo-projects', JSON.stringify(filtered))
+                              document.cookie = `demo_project_${project.id}=; path=/; max-age=0`
+                              setLocalProjects(getDemoProjectsWithLocal())
+                            } else {
+                              deleteMutation.mutate({ id: project.id })
+                            }
                           }
                         }}
                       >

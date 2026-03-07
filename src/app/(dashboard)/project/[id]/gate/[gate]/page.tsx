@@ -19,7 +19,21 @@ export default async function GatePage({
   }
 
   if (isDemo()) {
-    const project = getDemoProject(id)
+    // Read project name from cookie (set by client on creation)
+    const { cookies } = await import('next/headers')
+    const cookieStore = await cookies()
+    const projectCookie = cookieStore.get(`demo_project_${id}`)
+    let nameOverride: string | undefined
+    let descOverride: string | undefined
+    if (projectCookie) {
+      try {
+        const info = JSON.parse(decodeURIComponent(projectCookie.value))
+        nameOverride = info.name
+        descOverride = info.description
+      } catch { /* ignore */ }
+    }
+
+    const project = getDemoProject(id, nameOverride, descOverride)
 
     const gates = getDemoGateDecisions(id)
     const gateDecision = gates.find(g => g.gate_number === gateNumber)

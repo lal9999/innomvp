@@ -239,7 +239,20 @@ export async function POST(req: Request) {
   let stepResultsData: Array<{ step_number: number; consensus_keywords: unknown; status: string }> = []
 
   if (isDemo()) {
-    const project = getDemoProject(projectId)
+    // Read cookie for user-created project name
+    const { cookies } = await import('next/headers')
+    const cookieStore = await cookies()
+    const projectCookie = cookieStore.get(`demo_project_${projectId}`)
+    let nameOverride: string | undefined
+    let descOverride: string | undefined
+    if (projectCookie) {
+      try {
+        const info = JSON.parse(decodeURIComponent(projectCookie.value))
+        nameOverride = info.name
+        descOverride = info.description
+      } catch { /* ignore */ }
+    }
+    const project = getDemoProject(projectId, nameOverride, descOverride)
     projectName = project.name
     projectDescription = project.description ?? ''
 
