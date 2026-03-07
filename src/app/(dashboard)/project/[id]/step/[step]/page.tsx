@@ -5,6 +5,26 @@ import type { PreviousStepInsight } from '@/components/chat/consensus-sidebar'
 import { StepWorkspace } from '@/components/step/step-workspace'
 import { isDemo, getDemoProject, DEMO_PROFILE, getDemoStepResults, DEMO_CONVERSATION } from '@/lib/demo'
 
+const DEMO_PROJECT_ID = '00000000-0000-0000-0000-000000000010'
+
+/** Generate a contextual welcome message for a new project entering a step */
+function makeWelcomeMessage(projectName: string, projectDesc: string | null, stepDef: ReturnType<typeof getStepDef>) {
+  const ctx = projectDesc ? `"${projectName}"（${projectDesc}）` : `"${projectName}"`
+  const framework = stepDef.framework ? `使用 **${stepDef.framework}** 框架` : ''
+  const content = `欢迎开始第 ${String(stepDef.number).padStart(2, '0')} 步：**${stepDef.nameZh}**！
+
+我们的目标是${stepDef.objectiveZh}。${framework ? `本步骤将${framework}来系统性地进行分析。` : ''}
+
+你的项目是 ${ctx}。让我们围绕这个方向开始探索吧！
+
+首先，请简要介绍一下你对这个领域的理解和你最想解决的问题是什么？
+
+\`\`\`json
+{"sub_question_index": 1, "sub_question_completed": false, "consensus_keywords": [], "step_completed": false, "next_prompt": "请介绍你对这个领域的理解"}
+\`\`\``
+  return [{ role: 'assistant', content }]
+}
+
 export const dynamic = 'force-dynamic'
 
 export default async function StepPage({
@@ -20,12 +40,36 @@ export default async function StepPage({
   }
 
   if (isDemo()) {
-    const project = getDemoProject(id)
+    // Read project name from cookie (set by client on creation)
+    const { cookies } = await import('next/headers')
+    const cookieStore = await cookies()
+    const projectCookie = cookieStore.get(`demo_project_${id}`)
+    let nameOverride: string | undefined
+    let descOverride: string | undefined
+    if (projectCookie) {
+      try {
+        const info = JSON.parse(decodeURIComponent(projectCookie.value))
+        nameOverride = info.name
+        descOverride = info.description
+      } catch { /* ignore */ }
+    }
+
+    const project = getDemoProject(id, nameOverride, descOverride)
     const stepDef = getStepDef(stepNumber)
     const stepResults = getDemoStepResults(id)
     const sr = stepResults.find(s => s.step_number === stepNumber)
-    // For step 1, show demo conversation; others empty
-    const messages = stepNumber === 1 ? DEMO_CONVERSATION.messages : []
+
+    // Only show pre-populated demo conversation for the original demo project
+    // For user-created projects, generate a contextual welcome message
+    let messages: Array<{ role: string; content: string }>
+    if (id === DEMO_PROJECT_ID && stepNumber === 1) {
+      messages = DEMO_CONVERSATION.messages
+    } else if (id === DEMO_PROJECT_ID) {
+      messages = []
+    } else {
+      messages = makeWelcomeMessage(project.name, project.description, stepDef)
+    }
+
     // Build previous step insights
     const previousInsights: PreviousStepInsight[] = stepResults
       .filter(s => s.step_number < stepNumber && s.status === 'done')
