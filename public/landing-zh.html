@@ -324,6 +324,52 @@ body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
 .hero-bg .orb-2{animation:orbDrift 25s ease-in-out infinite -8s;opacity:0.18}
 .btn-primary{background:linear-gradient(135deg,#FAFAFA,#E4E4E7)}
 .coach-bubble.from-coach{border-left:2px solid #4ADE80}
+
+/* ===== METHODOLOGY ANIMATION ===== */
+.method-section{padding:80px 0 100px;overflow:hidden}
+.method-section h2{font-size:clamp(28px,4vw,42px);text-align:center;margin:0 0 8px}
+.method-section .subtitle{text-align:center;color:var(--text-2);margin:0 0 48px;font-size:16px}
+.method-canvas{position:relative;width:100%;min-height:480px;background:linear-gradient(180deg,rgba(255,255,255,0.02) 0%,transparent 100%);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;padding:40px 0 60px}
+.method-canvas .mc-row{display:flex;justify-content:center;align-items:flex-start;gap:0;position:relative;flex-wrap:nowrap;overflow-x:auto;padding:0 20px;scrollbar-width:none}
+.method-canvas .mc-row::-webkit-scrollbar{display:none}
+/* Phase group (phase node + 4 step cards) */
+.phase-group{display:flex;flex-direction:column;align-items:center;min-width:140px;opacity:0;transform:translateY(24px);transition:opacity 0.6s ease,transform 0.6s cubic-bezier(0.16,1,0.3,1)}
+.phase-group.visible{opacity:1;transform:translateY(0)}
+.phase-group .pn{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;box-shadow:0 4px 24px rgba(0,0,0,0.3)}
+.phase-group .pn-label{font-size:13px;font-weight:600;color:var(--text-2);margin-bottom:12px}
+.phase-group .steps-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.sc{background:var(--bg-card,rgba(255,255,255,0.04));border:1px solid var(--border);border-radius:8px;padding:8px 10px;opacity:0;transform:translateY(16px);transition:opacity 0.4s ease,transform 0.4s cubic-bezier(0.16,1,0.3,1)}
+.sc.visible{opacity:1;transform:translateY(0)}
+.sc .sc-num{font-size:10px;font-weight:600;color:var(--text-3);font-family:monospace;margin-bottom:2px}
+.sc .sc-name{font-size:13px;font-weight:500;color:var(--text-1);white-space:nowrap}
+/* Gate milestone */
+.gate-col{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:80px;padding:0 4px;align-self:center}
+.gm{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;opacity:0;transform:scale(0.7);transition:opacity 0.5s ease,transform 0.5s cubic-bezier(0.34,1.56,0.64,1);white-space:nowrap;margin-top:60px}
+.gm.visible{opacity:1;transform:scale(1)}
+.gm.g1{border:1px solid #4ADE80;color:#4ADE80;box-shadow:0 0 16px rgba(74,222,128,0.2)}
+.gm.g2{border:1px solid #34D399;color:#34D399;box-shadow:0 0 16px rgba(52,211,153,0.2)}
+.gm.g3{border:1px solid #FBBF24;color:#FBBF24;box-shadow:0 0 16px rgba(251,191,36,0.2)}
+.gm-icon{width:14px;height:14px}
+/* Journey line */
+.method-canvas .journey-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.journey-line{stroke-dasharray:2000;stroke-dashoffset:2000;transition:stroke-dashoffset 2.5s ease-in-out}
+.journey-line.visible{stroke-dashoffset:0}
+/* Pulse */
+@keyframes mc-pulse{0%,100%{opacity:1}50%{opacity:0.85}}
+.method-canvas.pulse{animation:mc-pulse 2s ease-in-out}
+/* Responsive */
+@media(max-width:768px){
+  .method-canvas{min-height:auto;padding:24px 0 40px}
+  .phase-group{min-width:120px}
+  .phase-group .pn{width:52px;height:52px;font-size:11px}
+  .sc{padding:6px 8px}
+  .sc .sc-name{font-size:12px}
+  .gm{font-size:10px;padding:5px 10px;margin-top:40px}
+}
+@media(prefers-reduced-motion:reduce){
+  .phase-group,.sc,.gm{transition:none;opacity:1;transform:none}
+  .journey-line{transition:none;stroke-dashoffset:0}
+}
 </style>
 </head>
 <body>
@@ -414,72 +460,14 @@ body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
   </div>
 </section>
 
-<section class="how-it-works" id="how">
+<section class="method-section" id="how">
   <div class="container">
     <div class="section-label" style="text-align:center">工作原理</div>
-    <h2>三个阶段。<br>一个创新引擎。</h2>
-    <p class="subtitle">每个阶段收窄漏斗。从无数可能性，到一个经过验证的产品。</p>
-    <div class="phases-row">
-      <div class="phase-card p1 reveal">
-        <div class="phase-num">01</div>
-        <div class="phase-tag t1">阶段1-2 / 步骤1-8</div>
-        <h3>Discover & Define</h3>
-        <div class="phase-sub">从想法到机会地图</div>
-        <ul class="phase-steps">
-          <li><span class="step-dot p1-dot"></span>扫描趋势与市场变化</li>
-          <li><span class="step-dot p1-dot"></span>捕捉用户声音与痛点</li>
-          <li><span class="step-dot p1-dot"></span>用JTBD构建用户画像</li>
-          <li><span class="step-dot p1-dot"></span>用KANO模型筛选需求</li>
-          <li><span class="step-dot p1-dot"></span>分析竞争对手找差异化空间</li>
-          <li><span class="step-dot p1-dot"></span>定义价值主张</li>
-          <li><span class="step-dot p1-dot"></span>提炼一句话概念</li>
-          <li><span class="step-dot p1-dot"></span>绘制产品机会全景图</li>
-        </ul>
-        <div class="phase-output">
-          <div class="output-label">关卡1宝藏</div>
-          <div class="output-val">产品机会地图 + 概念设计</div>
-        </div>
-      </div>
-      <div class="phase-card p2 reveal reveal-delay-1">
-        <div class="phase-num">02</div>
-        <div class="phase-tag t2">阶段3-4 / 步骤9-16</div>
-        <h3>Ideate & Develop</h3>
-        <div class="phase-sub">从一个方向到MVP</div>
-        <ul class="phase-steps">
-          <li><span class="step-dot p2-dot"></span>用SCAMPER爆发创意</li>
-          <li><span class="step-dot p2-dot"></span>用RICE评分筛选</li>
-          <li><span class="step-dot p2-dot"></span>匹配供需关系</li>
-          <li><span class="step-dot p2-dot"></span>用LEAP选择MVP类型</li>
-          <li><span class="step-dot p2-dot"></span>设计实验方案</li>
-          <li><span class="step-dot p2-dot"></span>绘制用户体验旅程</li>
-          <li><span class="step-dot p2-dot"></span>构建交互原型</li>
-          <li><span class="step-dot p2-dot"></span>准备首次发布</li>
-        </ul>
-        <div class="phase-output">
-          <div class="output-label">关卡2宝藏</div>
-          <div class="output-val">MVP演示 + PRD文档</div>
-        </div>
-      </div>
-      <div class="phase-card p3 reveal reveal-delay-2">
-        <div class="phase-num">03</div>
-        <div class="phase-tag t3">阶段5-6 / 步骤17-24</div>
-        <h3>Validate & Evolve</h3>
-        <div class="phase-sub">从上线到增长</div>
-        <ul class="phase-steps">
-          <li><span class="step-dot p3-dot"></span>搭建数据看板</li>
-          <li><span class="step-dot p3-dot"></span>验证或否决假设</li>
-          <li><span class="step-dot p3-dot"></span>定义成功指标</li>
-          <li><span class="step-dot p3-dot"></span>诊断产品市场匹配</li>
-          <li><span class="step-dot p3-dot"></span>做转型或坚持决策</li>
-          <li><span class="step-dot p3-dot"></span>设计增长飞轮</li>
-          <li><span class="step-dot p3-dot"></span>规划演进路线图</li>
-          <li><span class="step-dot p3-dot"></span>准备规模化扩张</li>
-        </ul>
-        <div class="phase-output">
-          <div class="output-label">关卡3宝藏</div>
-          <div class="output-val">迭代PRD + 增长手册</div>
-        </div>
-      </div>
+    <h2>24步。6阶段。3关卡。</h2>
+    <p class="subtitle">完整的产品创新方法论，一目了然</p>
+    <div class="method-canvas" id="method-canvas">
+      <div class="mc-row" id="mc-row"></div>
+      <svg class="journey-svg" id="journey-svg"><line class="journey-line" id="journey-line" x1="0" y1="0" x2="0" y2="0" stroke="url(#jgrad)" stroke-width="1.5" fill="none"/><defs><linearGradient id="jgrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#4ADE80"/><stop offset="50%" stop-color="#34D399"/><stop offset="100%" stop-color="#FBBF24"/></linearGradient></defs></svg>
     </div>
   </div>
 </section>
@@ -785,6 +773,110 @@ const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isInt
 reveals.forEach(el=>observer.observe(el));
 const gp=document.querySelector('.gate-preview');
 if(gp){let d=false,sx,sl;gp.addEventListener('mousedown',e=>{d=true;sx=e.pageX-gp.offsetLeft;sl=gp.scrollLeft});gp.addEventListener('mouseleave',()=>d=false);gp.addEventListener('mouseup',()=>d=false);gp.addEventListener('mousemove',e=>{if(!d)return;e.preventDefault();gp.scrollLeft=sl-(e.pageX-gp.offsetLeft-sx)*1.5})}
+
+/* ===== METHODOLOGY ANIMATION ===== */
+;(function(){
+  var PH=[
+    {n:1,zh:'发现',en:'Discover',c:'#4ADE80',s:['趋势','VOC','画像','需求']},
+    {n:2,zh:'定义',en:'Define',c:'#4ADE80',s:['竞品','价值','概念','地图']},
+    {n:3,zh:'创意',en:'Ideate',c:'#34D399',s:['创意','筛选','匹配','MVP']},
+    {n:4,zh:'开发',en:'Develop',c:'#34D399',s:['实验','旅程','原型','发布']},
+    {n:5,zh:'验证',en:'Validate',c:'#FBBF24',s:['数据','假设','指标','PMF']},
+    {n:6,zh:'进化',en:'Evolve',c:'#FBBF24',s:['转型','增长','路线','规模']}
+  ];
+  var GT=[
+    {n:1,label:'GATE 1',cls:'g1',after:2},
+    {n:2,label:'GATE 2',cls:'g2',after:4},
+    {n:3,label:'GATE 3',cls:'g3',after:6}
+  ];
+  var row=document.getElementById('mc-row');
+  if(!row)return;
+
+  var stepBase=0;
+  var allPhaseEls=[];
+  var allStepEls=[];
+  var gateEls=[];
+
+  PH.forEach(function(ph,pi){
+    // Phase column
+    var pg=document.createElement('div');
+    pg.className='phase-group';
+    pg.innerHTML='<div class="pn" style="background:linear-gradient(135deg,'+ph.c+','+ph.c+'cc);box-shadow:0 4px 24px '+ph.c+'44">P'+ph.n+'</div>'
+      +'<div class="pn-label">'+ph.zh+' / '+ph.en+'</div>'
+      +'<div class="steps-grid" id="sg-'+ph.n+'"></div>';
+    row.appendChild(pg);
+    allPhaseEls.push(pg);
+
+    // Step cards
+    var sg=pg.querySelector('.steps-grid');
+    ph.s.forEach(function(sname,si){
+      var sc=document.createElement('div');
+      sc.className='sc';
+      var num=String(stepBase+si+1).padStart(2,'0');
+      sc.innerHTML='<div class="sc-num">'+num+'</div><div class="sc-name">'+sname+'</div>';
+      sg.appendChild(sc);
+      allStepEls.push(sc);
+    });
+    stepBase+=4;
+
+    // Gate after phase pair
+    var gate=GT.find(function(g){return g.after===ph.n});
+    if(gate){
+      var gc=document.createElement('div');
+      gc.className='gate-col';
+      gc.innerHTML='<div class="gm '+gate.cls+'"><svg class="gm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>'+gate.label+'</div>';
+      row.appendChild(gc);
+      gateEls.push(gc.querySelector('.gm'));
+    }
+  });
+
+  function runAnimation(){
+    // Phase 1: phases appear (0-2s, stagger 300ms)
+    allPhaseEls.forEach(function(el,i){
+      setTimeout(function(){el.classList.add('visible')},i*300);
+    });
+    // Phase 2: steps appear (2-10s)
+    allStepEls.forEach(function(el,i){
+      var phaseIdx=Math.floor(i/4);
+      var stepInPhase=i%4;
+      setTimeout(function(){el.classList.add('visible')},2000+phaseIdx*1300+stepInPhase*150);
+    });
+    // Phase 3: gates appear (10-13s)
+    gateEls.forEach(function(el,i){
+      setTimeout(function(){el.classList.add('visible')},10000+i*800);
+    });
+    // Phase 4: journey line (13-16s)
+    setTimeout(function(){
+      var pgs=document.querySelectorAll('.phase-group');
+      if(pgs.length>=2){
+        var first=pgs[0].querySelector('.pn');
+        var last=pgs[pgs.length-1].querySelector('.pn');
+        var rowRect=row.getBoundingClientRect();
+        var fr=first.getBoundingClientRect();
+        var lr=last.getBoundingClientRect();
+        var line=document.getElementById('journey-line');
+        var cy=fr.top-rowRect.top+fr.height/2;
+        line.setAttribute('x1',fr.left-rowRect.left+fr.width/2);
+        line.setAttribute('y1',cy);
+        line.setAttribute('x2',lr.left-rowRect.left+lr.width/2);
+        line.setAttribute('y2',cy);
+        line.classList.add('visible');
+      }
+    },13000);
+    // Phase 5: pulse (16-18s)
+    setTimeout(function(){
+      document.getElementById('method-canvas').classList.add('pulse');
+    },16000);
+  }
+
+  var ms=document.querySelector('.method-section');
+  if(ms){
+    var mo=new IntersectionObserver(function(entries){
+      if(entries[0].isIntersecting){runAnimation();mo.disconnect();}
+    },{threshold:0.2,rootMargin:'0px 0px -60px 0px'});
+    mo.observe(ms);
+  }
+})();
 </script>
 </body>
 </html>

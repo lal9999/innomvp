@@ -14,7 +14,8 @@ import { ChatPanel } from '@/components/chat/chat-panel'
 import { ChatInput } from '@/components/chat/chat-input'
 import { ConsensusSidebar, type ConsensusKeyword, type PreviousStepInsight } from '@/components/chat/consensus-sidebar'
 import { ModelSelector } from '@/components/chat/model-selector'
-import { getPhaseForStep, getGateAfterStep, type StepDef } from '@/config/steps'
+import { getPhaseForStep, getGateAfterStep, STEPS, GATES, type StepDef } from '@/config/steps'
+import { PhaseIntroOverlay } from './phase-intro-overlay'
 import type { AiMode } from '@/config/prompts/base'
 import { createClient } from '@/lib/supabase/client'
 import { parseStructuredOutput, mergeKeywords } from '@/lib/parse-structured'
@@ -71,6 +72,12 @@ export function StepWorkspace({
   const [keywords, setKeywords] = useState<ConsensusKeyword[]>([])
   const [subQuestionsCompleted, setSubQuestionsCompleted] = useState(0)
   const [stepCompleted, setStepCompleted] = useState(false)
+  const [showPhaseIntro, setShowPhaseIntro] = useState(true)
+
+  // Phase intro overlay - show on first step of each phase
+  const isFirstStepOfPhase = stepDef.number === phase.steps[0]
+  const phaseSteps = STEPS.filter(s => s.phase === phase.number)
+  const nextGate = GATES.find(g => g.afterStep === phase.steps[phase.steps.length - 1])
   const [selectedModel, setSelectedModel] = useState<'claude' | 'minimax'>('minimax')
   const [aiMode, setAiMode] = useState<AiMode>('coach')
   const [credits, setCredits] = useState(initialCredits)
@@ -265,6 +272,16 @@ export function StepWorkspace({
   }, [stepResultId, supabase])
 
   return (
+    <>
+    {isFirstStepOfPhase && showPhaseIntro && (
+      <PhaseIntroOverlay
+        phase={phase}
+        steps={phaseSteps}
+        nextGate={nextGate}
+        projectId={project.id}
+        onDismiss={() => setShowPhaseIntro(false)}
+      />
+    )}
     <div className="flex flex-col h-[calc(100vh-3.5rem)]">
       {/* Header */}
       <div className="flex items-center gap-3 border-b px-4 py-3 shrink-0">
@@ -392,5 +409,6 @@ export function StepWorkspace({
         />
       </div>
     </div>
+    </>
   )
 }

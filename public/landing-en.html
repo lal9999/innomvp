@@ -330,6 +330,47 @@ body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
 .hero-bg .orb-1,.hero-bg .orb-2{opacity:0.15}
 .btn-primary{background:linear-gradient(135deg,#1A1A1A 0%,#2D2D2D 100%)}
 .coach-bubble.from-coach{border-left:2px solid var(--m1)}
+
+/* ===== METHODOLOGY ANIMATION ===== */
+.method-section{padding:80px 0 100px;overflow:hidden}
+.method-section h2{font-size:clamp(28px,4vw,42px);text-align:center;margin:0 0 8px}
+.method-section .subtitle{text-align:center;color:var(--text-2);margin:0 0 48px;font-size:16px}
+.method-canvas{position:relative;width:100%;min-height:480px;background:linear-gradient(180deg,rgba(255,255,255,0.02) 0%,transparent 100%);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;padding:40px 0 60px}
+.method-canvas .mc-row{display:flex;justify-content:center;align-items:flex-start;gap:0;position:relative;flex-wrap:nowrap;overflow-x:auto;padding:0 20px;scrollbar-width:none}
+.method-canvas .mc-row::-webkit-scrollbar{display:none}
+.phase-group{display:flex;flex-direction:column;align-items:center;min-width:140px;opacity:0;transform:translateY(24px);transition:opacity 0.6s ease,transform 0.6s cubic-bezier(0.16,1,0.3,1)}
+.phase-group.visible{opacity:1;transform:translateY(0)}
+.phase-group .pn{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;box-shadow:0 4px 24px rgba(0,0,0,0.3)}
+.phase-group .pn-label{font-size:13px;font-weight:600;color:var(--text-2);margin-bottom:12px}
+.phase-group .steps-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.sc{background:var(--bg-card,rgba(255,255,255,0.04));border:1px solid var(--border);border-radius:8px;padding:8px 10px;opacity:0;transform:translateY(16px);transition:opacity 0.4s ease,transform 0.4s cubic-bezier(0.16,1,0.3,1)}
+.sc.visible{opacity:1;transform:translateY(0)}
+.sc .sc-num{font-size:10px;font-weight:600;color:var(--text-3);font-family:monospace;margin-bottom:2px}
+.sc .sc-name{font-size:13px;font-weight:500;color:var(--text-1);white-space:nowrap}
+.gate-col{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:80px;padding:0 4px;align-self:center}
+.gm{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;opacity:0;transform:scale(0.7);transition:opacity 0.5s ease,transform 0.5s cubic-bezier(0.34,1.56,0.64,1);white-space:nowrap;margin-top:60px}
+.gm.visible{opacity:1;transform:scale(1)}
+.gm.g1{border:1px solid #4ADE80;color:#4ADE80;box-shadow:0 0 16px rgba(74,222,128,0.2)}
+.gm.g2{border:1px solid #34D399;color:#34D399;box-shadow:0 0 16px rgba(52,211,153,0.2)}
+.gm.g3{border:1px solid #FBBF24;color:#FBBF24;box-shadow:0 0 16px rgba(251,191,36,0.2)}
+.gm-icon{width:14px;height:14px}
+.method-canvas .journey-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.journey-line{stroke-dasharray:2000;stroke-dashoffset:2000;transition:stroke-dashoffset 2.5s ease-in-out}
+.journey-line.visible{stroke-dashoffset:0}
+@keyframes mc-pulse{0%,100%{opacity:1}50%{opacity:0.85}}
+.method-canvas.pulse{animation:mc-pulse 2s ease-in-out}
+@media(max-width:768px){
+  .method-canvas{min-height:auto;padding:24px 0 40px}
+  .phase-group{min-width:120px}
+  .phase-group .pn{width:52px;height:52px;font-size:11px}
+  .sc{padding:6px 8px}
+  .sc .sc-name{font-size:12px}
+  .gm{font-size:10px;padding:5px 10px;margin-top:40px}
+}
+@media(prefers-reduced-motion:reduce){
+  .phase-group,.sc,.gm{transition:none;opacity:1;transform:none}
+  .journey-line{transition:none;stroke-dashoffset:0}
+}
 </style>
 </head>
 <body>
@@ -451,72 +492,14 @@ body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
 </section>
 
 <!-- HOW IT WORKS -->
-<section class="how-it-works" id="how">
+<section class="method-section" id="how">
   <div class="container">
     <div class="section-label" style="text-align:center">How It Works</div>
-    <h2>Three phases.<br>One innovation engine.</h2>
-    <p class="subtitle">Each phase narrows the funnel. From many possibilities to one validated product.</p>
-    <div class="phases-row">
-      <div class="phase-card p1 reveal">
-        <div class="phase-num">01</div>
-        <div class="phase-tag t1">Phase 1-2 / Step 1-8</div>
-        <h3>Discover & Define</h3>
-        <div class="phase-en">From idea to opportunity map</div>
-        <ul class="phase-steps">
-          <li><span class="step-dot p1-dot"></span>Scan trends and market shifts</li>
-          <li><span class="step-dot p1-dot"></span>Capture user voice and pain points</li>
-          <li><span class="step-dot p1-dot"></span>Build personas with Jobs-to-be-Done</li>
-          <li><span class="step-dot p1-dot"></span>Filter needs with KANO model</li>
-          <li><span class="step-dot p1-dot"></span>Analyze competitors and find white space</li>
-          <li><span class="step-dot p1-dot"></span>Define value proposition</li>
-          <li><span class="step-dot p1-dot"></span>Craft one-line concept</li>
-          <li><span class="step-dot p1-dot"></span>Map all product opportunities</li>
-        </ul>
-        <div class="phase-output">
-          <div class="output-label">Gate 1 Treasure</div>
-          <div class="output-val">Product Opportunity Map + Concept Designs</div>
-        </div>
-      </div>
-      <div class="phase-card p2 reveal reveal-delay-1">
-        <div class="phase-num">02</div>
-        <div class="phase-tag t2">Phase 3-4 / Step 9-16</div>
-        <h3>Ideate & Develop</h3>
-        <div class="phase-en">From one direction to MVP</div>
-        <ul class="phase-steps">
-          <li><span class="step-dot p2-dot"></span>Explode ideas with SCAMPER</li>
-          <li><span class="step-dot p2-dot"></span>Score and filter with RICE</li>
-          <li><span class="step-dot p2-dot"></span>Match supply and demand</li>
-          <li><span class="step-dot p2-dot"></span>Select MVP type with LEAP</li>
-          <li><span class="step-dot p2-dot"></span>Design experiments</li>
-          <li><span class="step-dot p2-dot"></span>Map user experience journey</li>
-          <li><span class="step-dot p2-dot"></span>Build interactive prototype</li>
-          <li><span class="step-dot p2-dot"></span>Prepare for first launch</li>
-        </ul>
-        <div class="phase-output">
-          <div class="output-label">Gate 2 Treasure</div>
-          <div class="output-val">MVP Demo + PRD Document</div>
-        </div>
-      </div>
-      <div class="phase-card p3 reveal reveal-delay-2">
-        <div class="phase-num">03</div>
-        <div class="phase-tag t3">Phase 5-6 / Step 17-24</div>
-        <h3>Validate & Evolve</h3>
-        <div class="phase-en">From launch to growth</div>
-        <ul class="phase-steps">
-          <li><span class="step-dot p3-dot"></span>Set up data dashboards</li>
-          <li><span class="step-dot p3-dot"></span>Validate or kill hypotheses</li>
-          <li><span class="step-dot p3-dot"></span>Define success metrics</li>
-          <li><span class="step-dot p3-dot"></span>Diagnose Product-Market Fit</li>
-          <li><span class="step-dot p3-dot"></span>Make pivot/persist decisions</li>
-          <li><span class="step-dot p3-dot"></span>Design growth loops</li>
-          <li><span class="step-dot p3-dot"></span>Plan evolution roadmap</li>
-          <li><span class="step-dot p3-dot"></span>Prepare for scale</li>
-        </ul>
-        <div class="phase-output">
-          <div class="output-label">Gate 3 Treasure</div>
-          <div class="output-val">Iteration PRD + Growth Playbook</div>
-        </div>
-      </div>
+    <h2>24 steps. 6 phases. 3 gates.</h2>
+    <p class="subtitle">A complete innovation methodology at a glance</p>
+    <div class="method-canvas" id="method-canvas">
+      <div class="mc-row" id="mc-row"></div>
+      <svg class="journey-svg" id="journey-svg"><line class="journey-line" id="journey-line" x1="0" y1="0" x2="0" y2="0" stroke="url(#jgrad)" stroke-width="1.5" fill="none"/><defs><linearGradient id="jgrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#4ADE80"/><stop offset="50%" stop-color="#34D399"/><stop offset="100%" stop-color="#FBBF24"/></linearGradient></defs></svg>
     </div>
   </div>
 </section>
@@ -905,6 +888,102 @@ if (gatePreview) {
     gatePreview.scrollLeft = scrollLeft - (x - startX) * 1.5;
   });
 }
+
+/* ===== METHODOLOGY ANIMATION ===== */
+;(function(){
+  var PH=[
+    {n:1,zh:'Discover',en:'Discover',c:'#4ADE80',s:['Trends','VOC','Persona','Needs']},
+    {n:2,zh:'Define',en:'Define',c:'#4ADE80',s:['Compete','Value','Concept','Map']},
+    {n:3,zh:'Ideate',en:'Ideate',c:'#34D399',s:['Ideate','Filter','Match','MVP']},
+    {n:4,zh:'Develop',en:'Develop',c:'#34D399',s:['Experiment','Journey','Prototype','Launch']},
+    {n:5,zh:'Validate',en:'Validate',c:'#FBBF24',s:['Data','Hypothesis','Metrics','PMF']},
+    {n:6,zh:'Evolve',en:'Evolve',c:'#FBBF24',s:['Pivot','Growth','Roadmap','Scale']}
+  ];
+  var GT=[
+    {n:1,label:'GATE 1',cls:'g1',after:2},
+    {n:2,label:'GATE 2',cls:'g2',after:4},
+    {n:3,label:'GATE 3',cls:'g3',after:6}
+  ];
+  var row=document.getElementById('mc-row');
+  if(!row)return;
+
+  var stepBase=0;
+  var allPhaseEls=[];
+  var allStepEls=[];
+  var gateEls=[];
+
+  PH.forEach(function(ph,pi){
+    var pg=document.createElement('div');
+    pg.className='phase-group';
+    pg.innerHTML='<div class="pn" style="background:linear-gradient(135deg,'+ph.c+','+ph.c+'cc);box-shadow:0 4px 24px '+ph.c+'44">P'+ph.n+'</div>'
+      +'<div class="pn-label">'+ph.en+'</div>'
+      +'<div class="steps-grid" id="sg-'+ph.n+'"></div>';
+    row.appendChild(pg);
+    allPhaseEls.push(pg);
+
+    var sg=pg.querySelector('.steps-grid');
+    ph.s.forEach(function(sname,si){
+      var sc=document.createElement('div');
+      sc.className='sc';
+      var num=String(stepBase+si+1).padStart(2,'0');
+      sc.innerHTML='<div class="sc-num">'+num+'</div><div class="sc-name">'+sname+'</div>';
+      sg.appendChild(sc);
+      allStepEls.push(sc);
+    });
+    stepBase+=4;
+
+    var gate=GT.find(function(g){return g.after===ph.n});
+    if(gate){
+      var gc=document.createElement('div');
+      gc.className='gate-col';
+      gc.innerHTML='<div class="gm '+gate.cls+'"><svg class="gm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>'+gate.label+'</div>';
+      row.appendChild(gc);
+      gateEls.push(gc.querySelector('.gm'));
+    }
+  });
+
+  function runAnimation(){
+    allPhaseEls.forEach(function(el,i){
+      setTimeout(function(){el.classList.add('visible')},i*300);
+    });
+    allStepEls.forEach(function(el,i){
+      var phaseIdx=Math.floor(i/4);
+      var stepInPhase=i%4;
+      setTimeout(function(){el.classList.add('visible')},2000+phaseIdx*1300+stepInPhase*150);
+    });
+    gateEls.forEach(function(el,i){
+      setTimeout(function(){el.classList.add('visible')},10000+i*800);
+    });
+    setTimeout(function(){
+      var pgs=document.querySelectorAll('.phase-group');
+      if(pgs.length>=2){
+        var first=pgs[0].querySelector('.pn');
+        var last=pgs[pgs.length-1].querySelector('.pn');
+        var rowRect=row.getBoundingClientRect();
+        var fr=first.getBoundingClientRect();
+        var lr=last.getBoundingClientRect();
+        var line=document.getElementById('journey-line');
+        var cy=fr.top-rowRect.top+fr.height/2;
+        line.setAttribute('x1',fr.left-rowRect.left+fr.width/2);
+        line.setAttribute('y1',cy);
+        line.setAttribute('x2',lr.left-rowRect.left+lr.width/2);
+        line.setAttribute('y2',cy);
+        line.classList.add('visible');
+      }
+    },13000);
+    setTimeout(function(){
+      document.getElementById('method-canvas').classList.add('pulse');
+    },16000);
+  }
+
+  var ms=document.querySelector('.method-section');
+  if(ms){
+    var mo=new IntersectionObserver(function(entries){
+      if(entries[0].isIntersecting){runAnimation();mo.disconnect();}
+    },{threshold:0.2,rootMargin:'0px 0px -60px 0px'});
+    mo.observe(ms);
+  }
+})();
 </script>
 </body>
 </html>
