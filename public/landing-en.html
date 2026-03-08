@@ -331,45 +331,70 @@ body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
 .btn-primary{background:linear-gradient(135deg,#1A1A1A 0%,#2D2D2D 100%)}
 .coach-bubble.from-coach{border-left:2px solid var(--m1)}
 
-/* ===== METHODOLOGY ANIMATION ===== */
+/* ===== PRODUCT DEMO ANIMATION ===== */
 .method-section{padding:80px 0 100px;overflow:hidden}
 .method-section h2{font-size:clamp(28px,4vw,42px);text-align:center;margin:0 0 8px}
 .method-section .subtitle{text-align:center;color:var(--text-2);margin:0 0 48px;font-size:16px}
-.method-canvas{position:relative;width:100%;min-height:480px;background:linear-gradient(180deg,rgba(255,255,255,0.02) 0%,transparent 100%);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;padding:40px 0 60px}
-.method-canvas .mc-row{display:flex;justify-content:center;align-items:flex-start;gap:0;position:relative;flex-wrap:nowrap;overflow-x:auto;padding:0 20px;scrollbar-width:none}
-.method-canvas .mc-row::-webkit-scrollbar{display:none}
-.phase-group{display:flex;flex-direction:column;align-items:center;min-width:140px;opacity:0;transform:translateY(24px);transition:opacity 0.6s ease,transform 0.6s cubic-bezier(0.16,1,0.3,1)}
-.phase-group.visible{opacity:1;transform:translateY(0)}
-.phase-group .pn{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;box-shadow:0 4px 24px rgba(0,0,0,0.3)}
-.phase-group .pn-label{font-size:13px;font-weight:600;color:var(--text-2);margin-bottom:12px}
-.phase-group .steps-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
-.sc{background:var(--bg-card,rgba(255,255,255,0.04));border:1px solid var(--border);border-radius:8px;padding:8px 10px;opacity:0;transform:translateY(16px);transition:opacity 0.4s ease,transform 0.4s cubic-bezier(0.16,1,0.3,1)}
-.sc.visible{opacity:1;transform:translateY(0)}
-.sc .sc-num{font-size:10px;font-weight:600;color:var(--text-3);font-family:monospace;margin-bottom:2px}
-.sc .sc-name{font-size:13px;font-weight:500;color:var(--text-1);white-space:nowrap}
-.gate-col{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:80px;padding:0 4px;align-self:center}
-.gm{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;opacity:0;transform:scale(0.7);transition:opacity 0.5s ease,transform 0.5s cubic-bezier(0.34,1.56,0.64,1);white-space:nowrap;margin-top:60px}
-.gm.visible{opacity:1;transform:scale(1)}
-.gm.g1{border:1px solid #4ADE80;color:#4ADE80;box-shadow:0 0 16px rgba(74,222,128,0.2)}
-.gm.g2{border:1px solid #34D399;color:#34D399;box-shadow:0 0 16px rgba(52,211,153,0.2)}
-.gm.g3{border:1px solid #FBBF24;color:#FBBF24;box-shadow:0 0 16px rgba(251,191,36,0.2)}
-.gm-icon{width:14px;height:14px}
-.method-canvas .journey-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.journey-line{stroke-dasharray:2000;stroke-dashoffset:2000;transition:stroke-dashoffset 2.5s ease-in-out}
-.journey-line.visible{stroke-dashoffset:0}
-@keyframes mc-pulse{0%,100%{opacity:1}50%{opacity:0.85}}
-.method-canvas.pulse{animation:mc-pulse 2s ease-in-out}
+.demo-frame{position:relative;max-width:900px;margin:0 auto;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#0e0e10;box-shadow:0 24px 80px rgba(0,0,0,0.5)}
+.demo-titlebar{height:36px;background:#1a1a1e;display:flex;align-items:center;padding:0 14px;gap:7px;border-bottom:1px solid var(--border)}
+.demo-dot{width:10px;height:10px;border-radius:50%;background:#333}
+.demo-dot.r{background:#ff5f57}.demo-dot.y{background:#febc2e}.demo-dot.g{background:#28c840}
+.demo-url{margin-left:12px;font-size:11px;color:var(--text-3);font-family:monospace;background:rgba(255,255,255,0.05);padding:3px 12px;border-radius:6px;flex:1;max-width:280px}
+.demo-body{position:relative;height:420px;overflow:hidden}
+.demo-scene{position:absolute;inset:0;opacity:0;transition:opacity 0.6s ease;pointer-events:none;padding:16px}
+.demo-scene.active{opacity:1}
+.s1-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.s1-phase{grid-column:span 2;font-size:11px;font-weight:600;padding:6px 10px;border-radius:6px;margin-bottom:2px}
+.s1-phase.dp1{background:rgba(74,222,128,0.1);color:#4ADE80}
+.s1-phase.dp2{background:rgba(74,222,128,0.08);color:#4ADE80}
+.s1-step{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;transition:all 0.4s ease}
+.s1-step .sn{font-size:10px;font-family:monospace;color:var(--text-3);margin-bottom:3px}
+.s1-step .sl{font-size:13px;color:var(--text-1)}
+.s1-step.done{border-color:rgba(16,185,129,0.3);background:rgba(16,185,129,0.06)}
+.s1-step.done .sn{color:#10B981}
+.s1-step.active{border-color:rgba(74,222,128,0.5);box-shadow:0 0 12px rgba(74,222,128,0.15)}
+.s1-step.cursor-hover{border-color:#4ADE80;box-shadow:0 0 20px rgba(74,222,128,0.25);transform:translateY(-2px)}
+.s1-gate{grid-column:1/-1;text-align:center;padding:8px;font-size:12px;font-weight:600;border-radius:8px;border:1px dashed var(--border);color:var(--text-3)}
+.demo-cursor{position:absolute;width:20px;height:20px;z-index:10;transition:all 1.2s cubic-bezier(0.4,0,0.2,1);opacity:0;pointer-events:none}
+.demo-cursor.visible{opacity:1}
+.demo-cursor svg{width:20px;height:20px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5))}
+.s2-wrap{display:flex;height:100%;gap:12px}
+.s2-chat{flex:1;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.s2-header{font-size:12px;color:var(--text-2);border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:4px}
+.s2-header span{color:#4ADE80;font-weight:600}
+.s2-msg{padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.5;max-width:85%;opacity:0;transform:translateY(10px);transition:opacity 0.4s ease,transform 0.4s ease}
+.s2-msg.visible{opacity:1;transform:translateY(0)}
+.s2-msg.ai{background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.15);align-self:flex-start;border-left:2px solid #4ADE80}
+.s2-msg.user{background:rgba(255,255,255,0.05);border:1px solid var(--border);align-self:flex-end}
+.s2-sidebar{width:200px;border-left:1px solid var(--border);padding-left:12px;flex-shrink:0}
+.s2-sidebar-title{font-size:11px;font-weight:600;color:var(--text-2);margin-bottom:10px}
+.s2-kw{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-1);padding:6px 8px;border-radius:6px;background:rgba(255,255,255,0.03);margin-bottom:6px;opacity:0;transform:translateX(10px);transition:opacity 0.3s ease,transform 0.3s ease}
+.s2-kw.visible{opacity:1;transform:translateX(0)}
+.s2-kw .kw-dot{width:8px;height:8px;border-radius:50%;background:#4ADE80;flex-shrink:0}
+.s3-center{text-align:center;padding-top:40px}
+.s3-trophy{font-size:48px;margin-bottom:16px;opacity:0;transform:scale(0.5);transition:all 0.6s cubic-bezier(0.34,1.56,0.64,1)}
+.s3-trophy.visible{opacity:1;transform:scale(1)}
+.s3-title{font-size:22px;font-weight:700;color:var(--text-1);margin-bottom:8px;opacity:0;transition:opacity 0.5s ease}
+.s3-title.visible{opacity:1}
+.s3-desc{font-size:14px;color:var(--text-2);margin-bottom:24px;opacity:0;transition:opacity 0.5s ease}
+.s3-desc.visible{opacity:1}
+.s3-artifacts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.s3-artifact{background:rgba(74,222,128,0.06);border:1px solid rgba(74,222,128,0.2);border-radius:8px;padding:12px 16px;font-size:12px;color:#4ADE80;opacity:0;transform:translateY(12px);transition:all 0.4s ease}
+.s3-artifact.visible{opacity:1;transform:translateY(0)}
+.demo-progress{display:flex;gap:8px;justify-content:center;margin-top:20px}
+.demo-pip{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.15);transition:all 0.3s ease}
+.demo-pip.active{background:#4ADE80;box-shadow:0 0 8px rgba(74,222,128,0.4)}
+.demo-label{text-align:center;margin-top:10px;font-size:12px;color:var(--text-3);height:18px;transition:opacity 0.3s ease}
 @media(max-width:768px){
-  .method-canvas{min-height:auto;padding:24px 0 40px}
-  .phase-group{min-width:120px}
-  .phase-group .pn{width:52px;height:52px;font-size:11px}
-  .sc{padding:6px 8px}
-  .sc .sc-name{font-size:12px}
-  .gm{font-size:10px;padding:5px 10px;margin-top:40px}
+  .demo-body{height:360px}
+  .s2-sidebar{display:none}
+  .s1-grid{grid-template-columns:repeat(4,1fr);gap:6px}
+  .s1-step{padding:6px}
+  .s1-step .sl{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){
-  .phase-group,.sc,.gm{transition:none;opacity:1;transform:none}
-  .journey-line{transition:none;stroke-dashoffset:0}
+  .demo-scene{transition:none}
+  .demo-cursor,.s2-msg,.s2-kw,.s3-trophy,.s3-title,.s3-desc,.s3-artifact,.s1-step{transition:none}
 }
 </style>
 </head>
@@ -495,12 +520,65 @@ body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
 <section class="method-section" id="how">
   <div class="container">
     <div class="section-label" style="text-align:center">How It Works</div>
-    <h2>24 steps. 6 phases. 3 gates.</h2>
-    <p class="subtitle">A complete innovation methodology at a glance</p>
-    <div class="method-canvas" id="method-canvas">
-      <div class="mc-row" id="mc-row"></div>
-      <svg class="journey-svg" id="journey-svg"><line class="journey-line" id="journey-line" x1="0" y1="0" x2="0" y2="0" stroke="url(#jgrad)" stroke-width="1.5" fill="none"/><defs><linearGradient id="jgrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#4ADE80"/><stop offset="50%" stop-color="#34D399"/><stop offset="100%" stop-color="#FBBF24"/></linearGradient></defs></svg>
+    <h2>See it in action</h2>
+    <p class="subtitle">From dashboard to AI coaching to Gate Treasures -- auto-playing demo</p>
+    <div class="demo-frame" id="demo-frame">
+      <div class="demo-titlebar">
+        <div class="demo-dot r"></div><div class="demo-dot y"></div><div class="demo-dot g"></div>
+        <div class="demo-url" id="demo-url">innolab.innovel.ai/dashboard</div>
+      </div>
+      <div class="demo-body">
+        <div class="demo-cursor" id="demo-cursor"><svg viewBox="0 0 24 24" fill="white" stroke="black" stroke-width="1"><path d="M5 3l14 10-6.5 1.5L9 21z"/></svg></div>
+        <div class="demo-scene active" id="scene-dash">
+          <div style="font-size:14px;font-weight:600;margin-bottom:12px;color:var(--text-1)">BrewMind - Specialty Coffee Subscription <span style="font-size:11px;color:var(--text-3);font-weight:400;margin-left:8px">Credits: 1,280</span></div>
+          <div class="s1-grid">
+            <div class="s1-phase dp1">P1 Discover</div><div class="s1-phase dp2">P2 Define</div>
+            <div class="s1-step done"><div class="sn">01</div><div class="sl">Trends</div></div>
+            <div class="s1-step done"><div class="sn">02</div><div class="sl">VOC</div></div>
+            <div class="s1-step done"><div class="sn">03</div><div class="sl">Persona</div></div>
+            <div class="s1-step done"><div class="sn">04</div><div class="sl">Needs</div></div>
+            <div class="s1-step active" id="step05"><div class="sn">05</div><div class="sl">Compete</div></div>
+            <div class="s1-step"><div class="sn">06</div><div class="sl">Value</div></div>
+            <div class="s1-step"><div class="sn">07</div><div class="sl">Concept</div></div>
+            <div class="s1-step"><div class="sn">08</div><div class="sl">Map</div></div>
+            <div class="s1-gate">Gate 1 -- Choose Your Product Direction</div>
+          </div>
+        </div>
+        <div class="demo-scene" id="scene-ws">
+          <div class="s2-wrap">
+            <div class="s2-chat">
+              <div class="s2-header"><span>P2</span> Step 05 -- Competitive Analysis -- FACT Framework</div>
+              <div class="s2-msg ai" id="ai1">Based on your description, who are BrewMind's main competitors? List 3-5 direct or indirect competitors.</div>
+              <div class="s2-msg user" id="u1">Blue Bottle does premium single-origin, Trade does personalized matching, and Nespresso does convenience pods.</div>
+              <div class="s2-msg ai" id="ai2">Great. None of them combine "subscription + AI taste profiling". That's your differentiation -- let me update the keywords.</div>
+            </div>
+            <div class="s2-sidebar">
+              <div class="s2-sidebar-title">Consensus Keywords</div>
+              <div class="s2-kw" id="kw1"><div class="kw-dot"></div>Blue Bottle (direct)</div>
+              <div class="s2-kw" id="kw2"><div class="kw-dot"></div>Nespresso (indirect)</div>
+              <div class="s2-kw" id="kw3"><div class="kw-dot"></div>AI taste profiling gap</div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-scene" id="scene-gate">
+          <div class="s3-center">
+            <div class="s3-trophy" id="trophy">&#127942;</div>
+            <div class="s3-title" id="gate-title">Gate 1 Passed!</div>
+            <div class="s3-desc" id="gate-desc">Choose Your Product Direction -- Gate Treasures generated</div>
+            <div class="s3-artifacts">
+              <div class="s3-artifact" id="art1">Opportunity Map</div>
+              <div class="s3-artifact" id="art2">Concept Design</div>
+              <div class="s3-artifact" id="art3">Value Canvas</div>
+              <div class="s3-artifact" id="art4">8-Step Output Cards</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+    <div class="demo-progress" id="demo-pips">
+      <div class="demo-pip active"></div><div class="demo-pip"></div><div class="demo-pip"></div>
+    </div>
+    <div class="demo-label" id="demo-label">Dashboard -- Click a step to begin</div>
   </div>
 </section>
 
@@ -889,97 +967,92 @@ if (gatePreview) {
   });
 }
 
-/* ===== METHODOLOGY ANIMATION ===== */
+/* ===== PRODUCT DEMO ANIMATION ===== */
 ;(function(){
-  var PH=[
-    {n:1,zh:'Discover',en:'Discover',c:'#4ADE80',s:['Trends','VOC','Persona','Needs']},
-    {n:2,zh:'Define',en:'Define',c:'#4ADE80',s:['Compete','Value','Concept','Map']},
-    {n:3,zh:'Ideate',en:'Ideate',c:'#34D399',s:['Ideate','Filter','Match','MVP']},
-    {n:4,zh:'Develop',en:'Develop',c:'#34D399',s:['Experiment','Journey','Prototype','Launch']},
-    {n:5,zh:'Validate',en:'Validate',c:'#FBBF24',s:['Data','Hypothesis','Metrics','PMF']},
-    {n:6,zh:'Evolve',en:'Evolve',c:'#FBBF24',s:['Pivot','Growth','Roadmap','Scale']}
-  ];
-  var GT=[
-    {n:1,label:'GATE 1',cls:'g1',after:2},
-    {n:2,label:'GATE 2',cls:'g2',after:4},
-    {n:3,label:'GATE 3',cls:'g3',after:6}
-  ];
-  var row=document.getElementById('mc-row');
-  if(!row)return;
+  var frame=document.getElementById('demo-frame');
+  if(!frame)return;
+  var cursor=document.getElementById('demo-cursor');
+  var url=document.getElementById('demo-url');
+  var pips=document.querySelectorAll('.demo-pip');
+  var label=document.getElementById('demo-label');
+  var scenes=['scene-dash','scene-ws','scene-gate'];
+  var labels=['Dashboard -- Click a step to begin','AI Coaching Workspace -- Dialogue builds consensus','Gate 1 Passed -- Gate Treasures'];
+  var urls=['innolab.innovel.ai/dashboard','innolab.innovel.ai/project/.../step/05','innolab.innovel.ai/project/.../gate/1'];
+  var looping=false;
 
-  var stepBase=0;
-  var allPhaseEls=[];
-  var allStepEls=[];
-  var gateEls=[];
-
-  PH.forEach(function(ph,pi){
-    var pg=document.createElement('div');
-    pg.className='phase-group';
-    pg.innerHTML='<div class="pn" style="background:linear-gradient(135deg,'+ph.c+','+ph.c+'cc);box-shadow:0 4px 24px '+ph.c+'44">P'+ph.n+'</div>'
-      +'<div class="pn-label">'+ph.en+'</div>'
-      +'<div class="steps-grid" id="sg-'+ph.n+'"></div>';
-    row.appendChild(pg);
-    allPhaseEls.push(pg);
-
-    var sg=pg.querySelector('.steps-grid');
-    ph.s.forEach(function(sname,si){
-      var sc=document.createElement('div');
-      sc.className='sc';
-      var num=String(stepBase+si+1).padStart(2,'0');
-      sc.innerHTML='<div class="sc-num">'+num+'</div><div class="sc-name">'+sname+'</div>';
-      sg.appendChild(sc);
-      allStepEls.push(sc);
+  function setScene(idx){
+    scenes.forEach(function(id,i){
+      var el=document.getElementById(id);
+      el.classList.toggle('active',i===idx);
     });
-    stepBase+=4;
+    pips.forEach(function(p,i){p.classList.toggle('active',i===idx)});
+    label.textContent=labels[idx];
+    url.textContent=urls[idx];
+  }
 
-    var gate=GT.find(function(g){return g.after===ph.n});
-    if(gate){
-      var gc=document.createElement('div');
-      gc.className='gate-col';
-      gc.innerHTML='<div class="gm '+gate.cls+'"><svg class="gm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>'+gate.label+'</div>';
-      row.appendChild(gc);
-      gateEls.push(gc.querySelector('.gm'));
-    }
-  });
+  function runDemo(){
+    if(looping)return;
+    looping=true;
 
-  function runAnimation(){
-    allPhaseEls.forEach(function(el,i){
-      setTimeout(function(){el.classList.add('visible')},i*300);
-    });
-    allStepEls.forEach(function(el,i){
-      var phaseIdx=Math.floor(i/4);
-      var stepInPhase=i%4;
-      setTimeout(function(){el.classList.add('visible')},2000+phaseIdx*1300+stepInPhase*150);
-    });
-    gateEls.forEach(function(el,i){
-      setTimeout(function(){el.classList.add('visible')},10000+i*800);
-    });
+    // === Scene 1: Dashboard (0-6s) ===
+    setScene(0);
+    // 1s: show cursor
+    setTimeout(function(){cursor.classList.add('visible');cursor.style.left='20px';cursor.style.top='60px'},1000);
+    // 2s: move cursor to step 05
+    var s05=document.getElementById('step05');
     setTimeout(function(){
-      var pgs=document.querySelectorAll('.phase-group');
-      if(pgs.length>=2){
-        var first=pgs[0].querySelector('.pn');
-        var last=pgs[pgs.length-1].querySelector('.pn');
-        var rowRect=row.getBoundingClientRect();
-        var fr=first.getBoundingClientRect();
-        var lr=last.getBoundingClientRect();
-        var line=document.getElementById('journey-line');
-        var cy=fr.top-rowRect.top+fr.height/2;
-        line.setAttribute('x1',fr.left-rowRect.left+fr.width/2);
-        line.setAttribute('y1',cy);
-        line.setAttribute('x2',lr.left-rowRect.left+lr.width/2);
-        line.setAttribute('y2',cy);
-        line.classList.add('visible');
-      }
-    },13000);
+      var r=s05.getBoundingClientRect();
+      var p=s05.parentElement.parentElement.getBoundingClientRect();
+      cursor.style.left=(r.left-p.left+r.width/2)+'px';
+      cursor.style.top=(r.top-p.top+r.height/2+36)+'px';
+    },2000);
+    // 3.5s: hover effect
+    setTimeout(function(){s05.classList.add('cursor-hover')},3500);
+    // 4.5s: "click" — flash
+    setTimeout(function(){s05.style.transform='scale(0.95)';setTimeout(function(){s05.style.transform=''},150)},4500);
+
+    // === Scene 2: Workspace (5-13s) ===
     setTimeout(function(){
-      document.getElementById('method-canvas').classList.add('pulse');
-    },16000);
+      setScene(1);
+      cursor.classList.remove('visible');
+      s05.classList.remove('cursor-hover');
+    },5000);
+    // Messages appear one by one
+    setTimeout(function(){document.getElementById('ai1').classList.add('visible')},5800);
+    setTimeout(function(){document.getElementById('u1').classList.add('visible')},7500);
+    setTimeout(function(){document.getElementById('ai2').classList.add('visible')},9500);
+    // Keywords appear
+    setTimeout(function(){document.getElementById('kw1').classList.add('visible')},8000);
+    setTimeout(function(){document.getElementById('kw2').classList.add('visible')},9000);
+    setTimeout(function(){document.getElementById('kw3').classList.add('visible')},10500);
+
+    // === Scene 3: Gate (13-20s) ===
+    setTimeout(function(){setScene(2)},13000);
+    setTimeout(function(){document.getElementById('trophy').classList.add('visible')},13500);
+    setTimeout(function(){document.getElementById('gate-title').classList.add('visible')},14200);
+    setTimeout(function(){document.getElementById('gate-desc').classList.add('visible')},14800);
+    setTimeout(function(){document.getElementById('art1').classList.add('visible')},15500);
+    setTimeout(function(){document.getElementById('art2').classList.add('visible')},16000);
+    setTimeout(function(){document.getElementById('art3').classList.add('visible')},16500);
+    setTimeout(function(){document.getElementById('art4').classList.add('visible')},17000);
+
+    // Loop: reset after 20s
+    setTimeout(function(){
+      // Reset all visible states
+      ['ai1','u1','ai2','kw1','kw2','kw3','trophy','gate-title','gate-desc','art1','art2','art3','art4'].forEach(function(id){
+        document.getElementById(id).classList.remove('visible');
+      });
+      cursor.classList.remove('visible');
+      s05.classList.remove('cursor-hover');
+      looping=false;
+      runDemo();
+    },20000);
   }
 
   var ms=document.querySelector('.method-section');
   if(ms){
     var mo=new IntersectionObserver(function(entries){
-      if(entries[0].isIntersecting){runAnimation();mo.disconnect();}
+      if(entries[0].isIntersecting){runDemo();mo.disconnect();}
     },{threshold:0.2,rootMargin:'0px 0px -60px 0px'});
     mo.observe(ms);
   }

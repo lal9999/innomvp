@@ -52,8 +52,10 @@ export function DashboardShell({
         <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)}>
           <Menu className="h-5 w-5" />
         </Button>
-        <Logo size={28} />
-        <span className="text-sm font-semibold">innolab</span>
+        <Link href="/" className="flex items-center gap-2">
+          <Logo size={28} />
+          <span className="text-sm font-semibold">innolab</span>
+        </Link>
         <div className="ml-auto">
           <UserMenu user={user} profile={profile} />
         </div>
@@ -65,10 +67,10 @@ export function DashboardShell({
           <div className="absolute inset-0 bg-black/50" onClick={() => setSidebarOpen(false)} />
           <aside className="absolute left-0 top-0 h-full w-64 bg-card border-r p-4 flex flex-col">
             <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-2">
+              <Link href="/" className="flex items-center gap-2" onClick={() => setSidebarOpen(false)}>
                 <Logo size={28} />
                 <span className="text-sm font-semibold">innolab</span>
-              </div>
+              </Link>
               <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(false)}>
                 <X className="h-4 w-4" />
               </Button>
@@ -81,10 +83,10 @@ export function DashboardShell({
       <div className="flex">
         {/* Desktop sidebar */}
         <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:fixed lg:inset-y-0 border-r bg-card">
-          <div className="flex items-center gap-2.5 px-5 h-14 border-b">
+          <Link href="/" className="flex items-center gap-2.5 px-5 h-14 border-b hover:bg-accent/50 transition-colors">
             <Logo size={28} />
             <span className="text-sm font-bold tracking-tight">innolab</span>
-          </div>
+          </Link>
           <div className="flex-1 py-4 px-3 overflow-y-auto">
             <SidebarNav pathname={pathname} />
           </div>
