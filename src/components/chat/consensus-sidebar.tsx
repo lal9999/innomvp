@@ -2,7 +2,7 @@
 
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { CheckCircle2, Circle, Sparkles, History } from 'lucide-react'
+import { CheckCircle2, Circle, ArrowRight, Sparkles, History } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { StepDef } from '@/config/steps'
 
@@ -53,30 +53,46 @@ export function ConsensusSidebar({
       {/* Progress */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-xs font-medium">对话进度</CardTitle>
+          <CardTitle className="text-xs font-medium flex items-center justify-between">
+            对话进度
+            <span className="text-muted-foreground font-normal">{subQuestionsCompleted}/{step.subQuestions}</span>
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center gap-2">
-            <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-              <div
-                className="h-full rounded-full bg-primary transition-all"
-                style={{ width: `${progress * 100}%` }}
-              />
-            </div>
-            <span className="text-xs text-muted-foreground">
-              {subQuestionsCompleted}/{step.subQuestions}
-            </span>
+          <div className="h-1.5 bg-muted rounded-full overflow-hidden mb-3">
+            <div
+              className="h-full rounded-full bg-primary transition-all"
+              style={{ width: `${progress * 100}%` }}
+            />
           </div>
-          <div className="flex gap-1.5 mt-2">
-            {Array.from({ length: step.subQuestions }, (_, i) => (
-              <div
-                key={i}
-                className={cn(
-                  'h-1.5 flex-1 rounded-full',
-                  i < subQuestionsCompleted ? 'bg-primary' : 'bg-muted'
-                )}
-              />
-            ))}
+          <div className="space-y-0.5">
+            {step.subQuestionTitles.map((title, i) => {
+              const isCompleted = i < subQuestionsCompleted
+              const isCurrent = i === subQuestionsCompleted && subQuestionsCompleted < step.subQuestions
+              return (
+                <div
+                  key={i}
+                  className={cn(
+                    'flex items-center gap-2 rounded-md px-2 py-1.5 text-xs transition-colors',
+                    isCurrent && 'bg-primary/5 border-l-2 border-primary',
+                    isCompleted && 'opacity-60',
+                  )}
+                >
+                  {isCompleted ? (
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                  ) : isCurrent ? (
+                    <ArrowRight className="h-3.5 w-3.5 text-primary shrink-0" />
+                  ) : (
+                    <Circle className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />
+                  )}
+                  <span className={cn(
+                    isCurrent ? 'text-foreground font-medium' : isCompleted ? 'text-muted-foreground' : 'text-muted-foreground/60'
+                  )}>
+                    {title}
+                  </span>
+                </div>
+              )
+            })}
           </div>
         </CardContent>
       </Card>

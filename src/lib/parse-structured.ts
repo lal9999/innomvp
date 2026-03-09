@@ -1,5 +1,14 @@
 import { z } from 'zod'
 
+// Normalize source field — MiniMax sometimes outputs Chinese ("用户", "AI") instead of English
+function normalizeSource(val: unknown): 'ai' | 'user' {
+  if (typeof val === 'string') {
+    const lower = val.toLowerCase()
+    if (lower === 'ai' || lower === 'AI' || val === 'AI') return 'ai'
+  }
+  return 'user'
+}
+
 // Zod schema for AI structured output
 export const aiOutputSchema = z.object({
   sub_question_index: z.number().int().min(1),
@@ -7,7 +16,7 @@ export const aiOutputSchema = z.object({
   consensus_keywords: z.array(z.object({
     text: z.string(),
     confirmed: z.boolean(),
-    source: z.enum(['ai', 'user']),
+    source: z.unknown().transform(normalizeSource),
   })),
   step_completed: z.boolean(),
   next_prompt: z.string().optional(),

@@ -45,10 +45,7 @@ export function ChatPanel({
         <div className="flex flex-col items-center justify-center h-full text-center px-8">
           <Bot className="h-10 w-10 text-primary/30 mb-3" />
           <p className="text-sm text-muted-foreground">
-            AI 教练准备就绪，发送你的想法开始对话
-          </p>
-          <p className="text-xs text-muted-foreground/60 mt-1">
-            可以先描述你的项目背景和目标
+            AI 教练准备就绪
           </p>
           <div className="grid grid-cols-3 gap-3 mt-6 max-w-md text-left">
             <div className="rounded-lg border border-border/50 p-3">
@@ -66,9 +63,18 @@ export function ChatPanel({
           </div>
         </div>
       )}
-      {messages.map(message => (
-        <ChatBubble key={message.id} message={message} />
-      ))}
+      {messages
+        .filter((msg, i) => {
+          // Hide the auto-trigger "开始" message (first user message if its only content is "开始")
+          if (i === 0 && msg.role === 'user') {
+            const text = getMessageText(msg).trim()
+            if (text === '开始') return false
+          }
+          return true
+        })
+        .map(message => (
+          <ChatBubble key={message.id} message={message} />
+        ))}
       {isLoading && (
         <div className="flex items-center gap-2 text-muted-foreground text-sm pl-10">
           <Loader2 className="h-4 w-4 animate-spin" />

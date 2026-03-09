@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import { useChat } from '@ai-sdk/react'
 import { DefaultChatTransport } from 'ai'
 import type { UIMessage } from 'ai'
@@ -14,8 +14,8 @@ import { ChatPanel } from '@/components/chat/chat-panel'
 import { ChatInput } from '@/components/chat/chat-input'
 import { ConsensusSidebar, type ConsensusKeyword, type PreviousStepInsight } from '@/components/chat/consensus-sidebar'
 import { ModelSelector } from '@/components/chat/model-selector'
-import { getPhaseForStep, getGateAfterStep, STEPS, GATES, type StepDef } from '@/config/steps'
-import { PhaseIntroOverlay } from './phase-intro-overlay'
+import { getPhaseForStep, getGateAfterStep, getGateForStep, getGatePhases, getGateSteps, STEPS, GATES, type StepDef } from '@/config/steps'
+import { PhaseIntroOverlay, type OverlayMode } from './phase-intro-overlay'
 import type { AiMode } from '@/config/prompts/base'
 import { createClient } from '@/lib/supabase/client'
 import { parseStructuredOutput, mergeKeywords } from '@/lib/parse-structured'
@@ -74,10 +74,23 @@ export function StepWorkspace({
   const [stepCompleted, setStepCompleted] = useState(false)
   const [showPhaseIntro, setShowPhaseIntro] = useState(true)
 
-  // Phase intro overlay - show on first step of each phase
+  // Determine overlay mode based on step position
   const isFirstStepOfPhase = stepDef.number === phase.steps[0]
   const phaseSteps = STEPS.filter(s => s.phase === phase.number)
   const nextGate = GATES.find(g => g.afterStep === phase.steps[phase.steps.length - 1])
+
+  // Gate journey: steps 1, 9, 17 (first step of first phase in each gate)
+  // Gate progress: steps 5, 13, 21 (first step of second phase in each gate)
+  const gateJourneySteps = [1, 9, 17]
+  const gateProgressSteps = [5, 13, 21]
+
+  let overlayMode: OverlayMode = 'phase'
+  if (gateJourneySteps.includes(stepDef.number)) overlayMode = 'gate-journey'
+  else if (gateProgressSteps.includes(stepDef.number)) overlayMode = 'gate-progress'
+
+  const currentGate = getGateForStep(stepDef.number)
+  const currentGatePhases = getGatePhases(currentGate)
+  const currentGateSteps = getGateSteps(currentGate)
   const [selectedModel, setSelectedModel] = useState<'claude' | 'minimax'>('minimax')
   const [aiMode, setAiMode] = useState<AiMode>('coach')
   const [credits, setCredits] = useState(initialCredits)
@@ -249,6 +262,20 @@ export function StepWorkspace({
     },
   })
 
+  // Auto-start: when entering a new step with no history, auto-send "开始" to trigger AI opening
+  const autoStarted = useRef(false)
+  useEffect(() => {
+    if (
+      !autoStarted.current &&
+      initialMessages.length === 0 &&
+      messages.length === 0 &&
+      status === 'ready'
+    ) {
+      autoStarted.current = true
+      sendMessage({ text: '开始' })
+    }
+  }, [initialMessages.length, messages.length, status, sendMessage])
+
   const isLoading = status === 'submitted' || status === 'streaming'
 
   const handleSend = useCallback((content: string) => {
@@ -274,13 +301,34 @@ export function StepWorkspace({
   return (
     <>
     {isFirstStepOfPhase && showPhaseIntro && (
-      <PhaseIntroOverlay
-        phase={phase}
-        steps={phaseSteps}
-        nextGate={nextGate}
-        projectId={project.id}
-        onDismiss={() => setShowPhaseIntro(false)}
-      />
+      overlayMode === 'gate-journey' ? (
+        <PhaseIntroOverlay
+          mode="gate-journey"
+          gate={currentGate}
+          phases={currentGatePhases}
+          gateSteps={currentGateSteps}
+          projectId={project.id}
+          onDismiss={() => setShowPhaseIntro(false)}
+        />
+      ) : overlayMode === 'gate-progress' ? (
+        <PhaseIntroOverlay
+          mode="gate-progress"
+          gate={currentGate}
+          phases={currentGatePhases}
+          gateSteps={currentGateSteps}
+          projectId={project.id}
+          onDismiss={() => setShowPhaseIntro(false)}
+        />
+      ) : (
+        <PhaseIntroOverlay
+          mode="phase"
+          phase={phase}
+          steps={phaseSteps}
+          nextGate={nextGate}
+          projectId={project.id}
+          onDismiss={() => setShowPhaseIntro(false)}
+        />
+      )
     )}
     <div className="flex flex-col h-[calc(100vh-3.5rem)]">
       {/* Header */}
