@@ -1,4 +1,4 @@
-import { streamText } from 'ai'
+import { streamText, convertToModelMessages, type UIMessage } from 'ai'
 import { createAnthropic } from '@ai-sdk/anthropic'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { getStepDef, CREDIT_COSTS, TIER_LIMITS } from '@/config/steps'
@@ -26,7 +26,7 @@ function getModel(model: 'claude' | 'minimax') {
 export async function POST(req: Request) {
   const body = await req.json()
   const { messages, projectId, stepNumber, model = 'minimax', mode = 'coach' } = body as {
-    messages: Array<{ role: string; content: string }>
+    messages: UIMessage[]
     projectId: string
     stepNumber: number
     model?: 'claude' | 'minimax'
@@ -95,7 +95,7 @@ export async function POST(req: Request) {
     }
 
     // Deduct credits on first user message
-    const isFirstMessage = messages.filter((m: { role: string }) => m.role === 'user').length === 1
+    const isFirstMessage = messages.filter(m => m.role === 'user').length === 1
     if (isFirstMessage) {
       await supabase
         .from('profiles')
@@ -156,14 +156,14 @@ export async function POST(req: Request) {
     previousStepContext: previousStepContext || undefined,
   })
 
+  // Convert UI messages (parts format) to model messages (content format)
+  const modelMessages = await convertToModelMessages(messages)
+
   // Stream response with selected model
   const result = streamText({
     model: getModel(model),
     system: systemPrompt,
-    messages: messages.map((m: { role: string; content: string }) => ({
-      role: m.role as 'user' | 'assistant',
-      content: m.content,
-    })),
+    messages: modelMessages,
     maxOutputTokens: 2000,
     temperature: 0.7,
   })
