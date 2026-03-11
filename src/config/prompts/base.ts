@@ -78,7 +78,13 @@ export function buildStepSystemPrompt(
   const base = options?.mode === 'consultant' ? SYSTEM_CONSULTANT : SYSTEM_BASE
 
   const prevContext = options?.previousStepContext
-    ? `\n## 前置步骤成果\n以下是用户在之前步骤中达成的关键共识，请参考这些内容来保持连贯性：\n${options.previousStepContext}`
+    ? `\n## 前置步骤成果\n以下是用户在之前步骤中积累的关键共识：\n${options.previousStepContext}
+
+## 前置步骤使用规则（严格遵守）
+1. 用户发送"开始"时，你的开场白必须先简要回顾上面的前置步骤要点（用自然语言概括，不要原样罗列），然后请用户确认是否准确、是否需要调整
+2. 用户确认后，再进入当前步骤的第一个子问题
+3. 绝不重复询问前置步骤中已经回答过的问题（如行业、目标用户、核心需求等）
+4. 在当前步骤的讨论中，自然地引用前置步骤的成果，让用户感受到连贯性`
     : ''
 
   return `${base}

@@ -117,32 +117,32 @@ export async function POST(req: Request) {
         // Demo mode: build from demo data
         const { getDemoStepResults } = await import('@/lib/demo')
         const prevResults = getDemoStepResults(projectId)
-          .filter(sr => sr.step_number < stepNumber && sr.status === 'done')
+          .filter(sr => sr.step_number < stepNumber && (sr.status === 'done' || sr.status === 'active'))
         if (prevResults.length > 0) {
           previousStepContext = prevResults.map(sr => {
             const kws = (sr.consensus_keywords as Array<{ text: string; confirmed: boolean }>) ?? []
-            const confirmed = kws.filter(k => k.confirmed).map(k => k.text)
-            if (confirmed.length === 0) return null
+            if (kws.length === 0) return null
             const prevDef = getStepDef(sr.step_number)
-            return `- 第${String(sr.step_number).padStart(2, '0')}步 ${prevDef.nameZh}：${confirmed.join('、')}`
+            const kwTexts = kws.map(k => k.confirmed ? `[已确认] ${k.text}` : k.text)
+            return `- 第${String(sr.step_number).padStart(2, '0')}步 ${prevDef.nameZh}（${prevDef.objectiveZh}）：${kwTexts.join('、')}`
           }).filter(Boolean).join('\n')
         }
       } else {
         const supabase = await createServerSupabase()
         const { data: prevResults } = await supabase
           .from('step_results')
-          .select('step_number, consensus_keywords')
+          .select('step_number, consensus_keywords, status')
           .eq('project_id', projectId)
-          .eq('status', 'done')
+          .in('status', ['done', 'active'])
           .lt('step_number', stepNumber)
           .order('step_number')
         if (prevResults && prevResults.length > 0) {
           previousStepContext = prevResults.map(sr => {
             const kws = (sr.consensus_keywords as Array<{ text: string; confirmed: boolean }>) ?? []
-            const confirmed = kws.filter(k => k.confirmed).map(k => k.text)
-            if (confirmed.length === 0) return null
+            if (kws.length === 0) return null
             const prevDef = getStepDef(sr.step_number)
-            return `- 第${String(sr.step_number).padStart(2, '0')}步 ${prevDef.nameZh}：${confirmed.join('、')}`
+            const kwTexts = kws.map(k => k.confirmed ? `[已确认] ${k.text}` : k.text)
+            return `- 第${String(sr.step_number).padStart(2, '0')}步 ${prevDef.nameZh}（${prevDef.objectiveZh}）：${kwTexts.join('、')}`
           }).filter(Boolean).join('\n')
         }
       }
