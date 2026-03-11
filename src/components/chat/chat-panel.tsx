@@ -1,9 +1,9 @@
 'use client'
 
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import type { UIMessage } from 'ai'
 import { cn } from '@/lib/utils'
-import { Bot, User, Loader2 } from 'lucide-react'
+import { Bot, User, Loader2, Brain, ChevronDown } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { parseStructuredOutput } from '@/lib/parse-structured'
 
@@ -41,9 +41,11 @@ function renderContent(text: string) {
 export function ChatPanel({
   messages,
   isLoading,
+  cotVisible = false,
 }: {
   messages: UIMessage[]
   isLoading: boolean
+  cotVisible?: boolean
 }) {
   const bottomRef = useRef<HTMLDivElement>(null)
 
@@ -85,7 +87,7 @@ export function ChatPanel({
           return true
         })
         .map(message => (
-          <ChatBubble key={message.id} message={message} />
+          <ChatBubble key={message.id} message={message} cotVisible={cotVisible} />
         ))}
       {isLoading && (
         <div className="flex items-center gap-2 text-muted-foreground text-sm pl-10">
@@ -98,13 +100,15 @@ export function ChatPanel({
   )
 }
 
-function ChatBubble({ message }: { message: UIMessage }) {
+function ChatBubble({ message, cotVisible }: { message: UIMessage; cotVisible?: boolean }) {
   const isCoach = message.role === 'assistant'
   const rawContent = getMessageText(message)
+  const [reasoningOpen, setReasoningOpen] = useState(false)
 
   let displayContent = rawContent
   let keywords: Array<{ text: string; confirmed: boolean }> | null = null
   let questionProgress: { current: number; completed: boolean } | null = null
+  let reasoning: string | undefined
 
   if (isCoach && rawContent) {
     const parsed = parseStructuredOutput(rawContent)
@@ -117,6 +121,7 @@ function ChatBubble({ message }: { message: UIMessage }) {
         current: parsed.structuredData.sub_question_index,
         completed: parsed.structuredData.sub_question_completed,
       }
+      reasoning = parsed.structuredData.reasoning
     }
   }
 
@@ -142,6 +147,25 @@ function ChatBubble({ message }: { message: UIMessage }) {
           !questionProgress && !keywords && (
             <div className="whitespace-pre-wrap text-muted-foreground italic">AI 正在组织回复...</div>
           )
+        )}
+
+        {/* CoT reasoning (visible for premium+ tiers) */}
+        {reasoning && cotVisible && (
+          <div className="mt-2 pt-2 border-t border-border/30">
+            <button
+              onClick={() => setReasoningOpen(v => !v)}
+              className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <Brain className="h-3 w-3" />
+              查看推理过程
+              <ChevronDown className={cn('h-3 w-3 transition-transform', reasoningOpen && 'rotate-180')} />
+            </button>
+            {reasoningOpen && (
+              <div className="mt-1.5 p-2 rounded-md bg-muted/30 text-xs text-muted-foreground border border-muted">
+                {reasoning}
+              </div>
+            )}
+          </div>
         )}
 
         {questionProgress && (

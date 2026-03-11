@@ -79,11 +79,21 @@ export const CREDIT_COSTS = {
   claude: 5,
 } as const
 
+export const TIER_FEATURES = {
+  free:     { maxProjects: 1, maxStep: 4,  allowedModels: ['minimax'] as const, consultantMode: false, cotVisible: false, expertTrack: false },
+  premium:  { maxProjects: 2, maxStep: 24, allowedModels: ['minimax', 'claude'] as const, consultantMode: false, cotVisible: true, expertTrack: false },
+  flagship: { maxProjects: 5, maxStep: 24, allowedModels: ['minimax', 'claude'] as const, consultantMode: true, cotVisible: true, expertTrack: true },
+  business: { maxProjects: Infinity, maxStep: 24, allowedModels: ['minimax', 'claude'] as const, consultantMode: true, cotVisible: true, expertTrack: true },
+} as const
+
+export type TierName = keyof typeof TIER_FEATURES
+
+// Backward-compatible alias
 export const TIER_LIMITS = {
-  free: { maxProjects: 1, maxStep: 8 },
-  premium: { maxProjects: 2, maxStep: 24 },
-  flagship: { maxProjects: 5, maxStep: 24 },
-  business: { maxProjects: Infinity, maxStep: 24 },
+  free: { maxProjects: TIER_FEATURES.free.maxProjects, maxStep: TIER_FEATURES.free.maxStep },
+  premium: { maxProjects: TIER_FEATURES.premium.maxProjects, maxStep: TIER_FEATURES.premium.maxStep },
+  flagship: { maxProjects: TIER_FEATURES.flagship.maxProjects, maxStep: TIER_FEATURES.flagship.maxStep },
+  business: { maxProjects: TIER_FEATURES.business.maxProjects, maxStep: TIER_FEATURES.business.maxStep },
 } as const
 
 export function getPhaseForStep(stepNumber: number): Phase {
@@ -115,4 +125,48 @@ export function getGatePhases(gate: GateDef): [Phase, Phase] {
 export function getGateSteps(gate: GateDef): StepDef[] {
   const [p1, p2] = getGatePhases(gate)
   return STEPS.filter(s => p1.steps.includes(s.number) || p2.steps.includes(s.number))
+}
+
+// ─── Expert Track (6-step fast path for Flagship tier) ───
+
+export type ExpertStepDef = {
+  number: number // 1-6
+  name: string
+  nameZh: string
+  phase: number // maps to PHASES 1-6
+  consolidatedSteps: number[] // which standard steps this combines
+  frameworks: string[] // combined frameworks
+  objective: string
+  objectiveZh: string
+  subQuestions: number
+  subQuestionTitles: string[]
+}
+
+export const EXPERT_STEPS: ExpertStepDef[] = [
+  { number: 1, name: 'Discover', nameZh: '发现阶段', phase: 1, consolidatedSteps: [1, 2, 3, 4], frameworks: ['PESTLE', 'VOC', 'JTBD', 'KANO'], objective: 'Rapid market and user discovery', objectiveZh: '快速市场与用户发现', subQuestions: 4, subQuestionTitles: ['趋势与机会识别', '用户画像与痛点', '需求优先级', '发现阶段总结'] },
+  { number: 2, name: 'Define', nameZh: '定义阶段', phase: 2, consolidatedSteps: [5, 6, 7, 8], frameworks: ['FACT', 'VPC'], objective: 'Define value proposition and positioning', objectiveZh: '定义价值主张与竞争定位', subQuestions: 4, subQuestionTitles: ['竞品差异化', '价值主张提炼', '产品概念', '机会全景图'] },
+  { number: 3, name: 'Ideate', nameZh: '创意阶段', phase: 3, consolidatedSteps: [9, 10, 11, 12], frameworks: ['SCAMPER', 'RICE', 'LEAP'], objective: 'Generate, filter ideas and define MVP', objectiveZh: '爆发创意、筛选并定义MVP', subQuestions: 4, subQuestionTitles: ['创意爆发与筛选', '供需匹配', 'MVP定义', '创意阶段总结'] },
+  { number: 4, name: 'Develop', nameZh: '开发阶段', phase: 4, consolidatedSteps: [13, 14, 15, 16], frameworks: [], objective: 'Experiment, prototype and prepare launch', objectiveZh: '实验、原型与发布准备', subQuestions: 4, subQuestionTitles: ['实验设计', '用户旅程', '原型规划', '发布准备'] },
+  { number: 5, name: 'Validate', nameZh: '验证阶段', phase: 5, consolidatedSteps: [17, 18, 19, 20], frameworks: ['AARRR'], objective: 'Data-driven validation and PMF diagnosis', objectiveZh: '数据驱动验证与PMF诊断', subQuestions: 4, subQuestionTitles: ['数据看板', '假设验证', '北极星指标', 'PMF诊断'] },
+  { number: 6, name: 'Evolve', nameZh: '进化阶段', phase: 6, consolidatedSteps: [21, 22, 23, 24], frameworks: [], objective: 'Growth strategy and scale preparation', objectiveZh: '增长策略与规模化准备', subQuestions: 4, subQuestionTitles: ['转型决策', '增长飞轮', '演进路线', '规模化准备'] },
+]
+
+export const EXPERT_GATES: GateDef[] = [
+  { number: 1, name: 'Direction Decision', nameZh: '方向决策', afterStep: 2, artifacts: ['opportunity_map_pdf'] },
+  { number: 2, name: 'MVP Ready', nameZh: 'MVP就绪', afterStep: 4, artifacts: ['mvp_demo_html'] },
+  { number: 3, name: 'Business Loop', nameZh: '商业闭环', afterStep: 6, artifacts: ['business_canvas'] },
+]
+
+export function getExpertStepDef(stepNumber: number): ExpertStepDef {
+  return EXPERT_STEPS.find(s => s.number === stepNumber)!
+}
+
+export function getExpertGateAfterStep(stepNumber: number): GateDef | undefined {
+  return EXPERT_GATES.find(g => g.afterStep === stepNumber)
+}
+
+export function getExpertGateForStep(stepNumber: number): GateDef {
+  if (stepNumber <= 2) return EXPERT_GATES[0]
+  if (stepNumber <= 4) return EXPERT_GATES[1]
+  return EXPERT_GATES[2]
 }

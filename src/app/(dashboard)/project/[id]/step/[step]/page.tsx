@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createServerSupabase } from '@/lib/supabase/server'
-import { getStepDef, TIER_LIMITS } from '@/config/steps'
+import { getStepDef, getExpertStepDef, TIER_LIMITS, TIER_FEATURES, type TierName } from '@/config/steps'
+import type { StepDef } from '@/config/steps'
 import type { PreviousStepInsight } from '@/components/chat/consensus-sidebar'
 import { StepWorkspace } from '@/components/step/step-workspace'
 import { isDemo, getDemoProject, DEMO_PROFILE, getDemoStepResults, DEMO_CONVERSATION } from '@/lib/demo'
@@ -17,7 +18,7 @@ export default async function StepPage({
   const { id, step } = await params
   const stepNumber = parseInt(step, 10)
 
-  if (isNaN(stepNumber) || stepNumber < 1 || stepNumber > 24) {
+  if (isNaN(stepNumber) || stepNumber < 1) {
     redirect(`/project/${id}`)
   }
 
@@ -28,16 +29,26 @@ export default async function StepPage({
     const projectCookie = cookieStore.get(`demo_project_${id}`)
     let nameOverride: string | undefined
     let descOverride: string | undefined
+    let projectMode: 'standard' | 'expert' = 'standard'
     if (projectCookie) {
       try {
         const info = JSON.parse(decodeURIComponent(projectCookie.value))
         nameOverride = info.name
         descOverride = info.description
+        if (info.mode === 'expert') projectMode = 'expert'
       } catch { /* ignore */ }
     }
 
+    const maxStepForMode = projectMode === 'expert' ? 6 : 24
+    if (stepNumber > maxStepForMode) redirect(`/project/${id}`)
+
     const project = getDemoProject(id, nameOverride, descOverride)
-    const stepDef = getStepDef(stepNumber)
+    const stepDef: StepDef = projectMode === 'expert'
+      ? (() => {
+          const es = getExpertStepDef(stepNumber)
+          return { number: es.number, name: es.name, nameZh: es.nameZh, phase: es.phase, framework: es.frameworks.join(' + ') || undefined, objective: es.objective, objectiveZh: es.objectiveZh, subQuestions: es.subQuestions, subQuestionTitles: es.subQuestionTitles }
+        })()
+      : getStepDef(stepNumber)
     const stepResults = getDemoStepResults(id)
     const sr = stepResults.find(s => s.step_number === stepNumber)
 
@@ -65,6 +76,7 @@ export default async function StepPage({
         credits={DEMO_PROFILE.credits}
         tier={DEMO_PROFILE.tier}
         previousInsights={previousInsights}
+        mode={projectMode}
       />
     )
   }
@@ -75,12 +87,16 @@ export default async function StepPage({
 
   const { data: project } = await supabase
     .from('projects')
-    .select('id, name, description, current_step')
+    .select('id, name, description, current_step, mode')
     .eq('id', id)
     .eq('user_id', user.id)
     .single()
 
   if (!project) redirect('/dashboard')
+
+  const projectMode = (project as { mode?: string }).mode === 'expert' ? 'expert' as const : 'standard' as const
+  const maxStepForMode = projectMode === 'expert' ? 6 : 24
+  if (stepNumber > maxStepForMode) redirect(`/project/${id}`)
 
   const { data: profile } = await supabase
     .from('profiles')
@@ -89,7 +105,7 @@ export default async function StepPage({
     .single()
 
   const tier = (profile?.tier ?? 'free') as keyof typeof TIER_LIMITS
-  if (stepNumber > TIER_LIMITS[tier].maxStep) {
+  if (stepNumber > TIER_LIMITS[tier].maxStep && projectMode !== 'expert') {
     redirect(`/project/${id}`)
   }
 
@@ -121,7 +137,12 @@ export default async function StepPage({
     }
   }
 
-  const stepDef = getStepDef(stepNumber)
+  const stepDef: StepDef = projectMode === 'expert'
+    ? (() => {
+        const es = getExpertStepDef(stepNumber)
+        return { number: es.number, name: es.name, nameZh: es.nameZh, phase: es.phase, framework: es.frameworks.join(' + ') || undefined, objective: es.objective, objectiveZh: es.objectiveZh, subQuestions: es.subQuestions, subQuestionTitles: es.subQuestionTitles }
+      })()
+    : getStepDef(stepNumber)
 
   // Query previous step insights for context memory
   let previousInsights: PreviousStepInsight[] = []
@@ -154,6 +175,7 @@ export default async function StepPage({
       credits={profile?.credits ?? 0}
       tier={tier}
       previousInsights={previousInsights}
+      mode={projectMode}
     />
   )
 }

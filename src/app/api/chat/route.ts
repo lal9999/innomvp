@@ -1,7 +1,7 @@
 import { streamText, convertToModelMessages, type UIMessage } from 'ai'
 import { createAnthropic } from '@ai-sdk/anthropic'
 import { createServerSupabase } from '@/lib/supabase/server'
-import { getStepDef, CREDIT_COSTS, TIER_LIMITS } from '@/config/steps'
+import { getStepDef, getExpertStepDef, CREDIT_COSTS, TIER_LIMITS, TIER_FEATURES, type TierName } from '@/config/steps'
 import { getStepPrompt } from '@/config/prompts'
 import { buildStepSystemPrompt, type AiMode } from '@/config/prompts/base'
 import { isDemo, DEMO_PROFILE, getDemoProject } from '@/lib/demo'
@@ -37,6 +37,7 @@ export async function POST(req: Request) {
   let projectDescription = ''
   let credits = 88
   let tier = 'premium'
+  let projectMode: 'standard' | 'expert' = 'standard'
 
   if (isDemo()) {
     // Demo mode: skip auth, use mock data with cookie fallback for project name
@@ -50,6 +51,7 @@ export async function POST(req: Request) {
         const info = JSON.parse(decodeURIComponent(projectCookie.value))
         nameOverride = info.name
         descOverride = info.description
+        if (info.mode === 'expert') projectMode = 'expert'
       } catch { /* ignore */ }
     }
     const project = getDemoProject(projectId, nameOverride, descOverride)
@@ -65,7 +67,7 @@ export async function POST(req: Request) {
 
     const { data: project } = await supabase
       .from('projects')
-      .select('id, name, description')
+      .select('id, name, description, mode')
       .eq('id', projectId)
       .eq('user_id', user.id)
       .single()
@@ -73,6 +75,7 @@ export async function POST(req: Request) {
     if (!project) return new Response('Project not found', { status: 404 })
     projectName = project.name
     projectDescription = project.description ?? ''
+    if ((project as { mode?: string }).mode === 'expert') projectMode = 'expert'
 
     const { data: profile } = await supabase
       .from('profiles')
@@ -86,6 +89,17 @@ export async function POST(req: Request) {
     // Check tier step limit
     if (stepNumber > TIER_LIMITS[tier as keyof typeof TIER_LIMITS].maxStep) {
       return new Response('Step locked for your tier', { status: 403 })
+    }
+
+    // Check model allowed for tier
+    const tierFeatures = TIER_FEATURES[tier as TierName]
+    if (tierFeatures && !(tierFeatures.allowedModels as readonly string[]).includes(model)) {
+      return new Response('Model not available for your tier', { status: 403 })
+    }
+
+    // Check consultant mode allowed for tier
+    if (mode === 'consultant' && tierFeatures && !tierFeatures.consultantMode) {
+      return new Response('Consultant mode not available for your tier', { status: 403 })
     }
 
     // Check credits
@@ -105,8 +119,13 @@ export async function POST(req: Request) {
   }
 
   // Build system prompt with previous step context
-  const stepDef = getStepDef(stepNumber)
-  const stepPrompt = getStepPrompt(stepNumber, stepDef.nameZh, stepDef.framework, stepDef.objectiveZh)
+  const stepDef = projectMode === 'expert'
+    ? (() => {
+        const es = getExpertStepDef(stepNumber)
+        return { number: es.number, name: es.name, nameZh: es.nameZh, phase: es.phase, framework: es.frameworks.join(' + ') || undefined, objective: es.objective, objectiveZh: es.objectiveZh, subQuestions: es.subQuestions, subQuestionTitles: es.subQuestionTitles }
+      })()
+    : getStepDef(stepNumber)
+  const stepPrompt = getStepPrompt(stepNumber, stepDef.nameZh, stepDef.framework, stepDef.objectiveZh, projectMode)
   const projectContext = `项目名称：${projectName}\n${projectDescription ? `项目描述：${projectDescription}` : ''}`
 
   // Query previous step consensus keywords for context memory
@@ -122,7 +141,7 @@ export async function POST(req: Request) {
           previousStepContext = prevResults.map(sr => {
             const kws = (sr.consensus_keywords as Array<{ text: string; confirmed: boolean }>) ?? []
             if (kws.length === 0) return null
-            const prevDef = getStepDef(sr.step_number)
+            const prevDef = projectMode === 'expert' ? getExpertStepDef(sr.step_number) : getStepDef(sr.step_number)
             const kwTexts = kws.map(k => k.confirmed ? `[已确认] ${k.text}` : k.text)
             return `- 第${String(sr.step_number).padStart(2, '0')}步 ${prevDef.nameZh}（${prevDef.objectiveZh}）：${kwTexts.join('、')}`
           }).filter(Boolean).join('\n')
@@ -140,7 +159,7 @@ export async function POST(req: Request) {
           previousStepContext = prevResults.map(sr => {
             const kws = (sr.consensus_keywords as Array<{ text: string; confirmed: boolean }>) ?? []
             if (kws.length === 0) return null
-            const prevDef = getStepDef(sr.step_number)
+            const prevDef = projectMode === 'expert' ? getExpertStepDef(sr.step_number) : getStepDef(sr.step_number)
             const kwTexts = kws.map(k => k.confirmed ? `[已确认] ${k.text}` : k.text)
             return `- 第${String(sr.step_number).padStart(2, '0')}步 ${prevDef.nameZh}（${prevDef.objectiveZh}）：${kwTexts.join('、')}`
           }).filter(Boolean).join('\n')

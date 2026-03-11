@@ -24,8 +24,8 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { getPhaseForStep, getStepDef } from '@/config/steps'
-import { DEMO_PROJECTS } from '@/lib/demo'
+import { getPhaseForStep, getStepDef, EXPERT_STEPS, TIER_FEATURES, type TierName } from '@/config/steps'
+import { DEMO_PROJECTS, DEMO_PROFILE } from '@/lib/demo'
 
 const isClientDemo = !process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder')
 
@@ -46,6 +46,9 @@ export default function ProjectsPage() {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
+  const [projectMode, setProjectMode] = useState<'standard' | 'expert'>('standard')
+  const tier = isClientDemo ? DEMO_PROFILE.tier : 'free' // TODO: get from real profile
+  const expertAllowed = TIER_FEATURES[tier as TierName]?.expertTrack ?? false
   const [localProjects, setLocalProjects] = useState(DEMO_PROJECTS as typeof DEMO_PROJECTS)
 
   // Load localStorage projects on mount (demo mode only)
@@ -77,10 +80,10 @@ export default function ProjectsPage() {
     if (isClientDemo) {
       const id = crypto.randomUUID()
       // Store project info in cookie so server component can read it
-      document.cookie = `demo_project_${id}=${encodeURIComponent(JSON.stringify({ name, description: description || null }))}; path=/; max-age=31536000`
+      document.cookie = `demo_project_${id}=${encodeURIComponent(JSON.stringify({ name, description: description || null, mode: projectMode }))}; path=/; max-age=31536000`
       // Store in localStorage for project list
       const stored = JSON.parse(localStorage.getItem('innolab-demo-projects') || '[]')
-      stored.push({ id, name, description: description || null, current_step: 1, status: 'active', created_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+      stored.push({ id, name, description: description || null, mode: projectMode, current_step: 1, status: 'active', created_at: new Date().toISOString(), updated_at: new Date().toISOString() })
       localStorage.setItem('innolab-demo-projects', JSON.stringify(stored))
       setOpen(false)
       window.location.href = `/project/${id}`
@@ -106,7 +109,9 @@ export default function ProjectsPage() {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>创建新项目</DialogTitle>
-              <DialogDescription>开始一个新的 24 步产品创新旅程</DialogDescription>
+              <DialogDescription>
+                {projectMode === 'expert' ? '开始一个 6 步专家快车道之旅' : '开始一个新的 24 步产品创新旅程'}
+              </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleCreate} className="space-y-4">
               {/* Quick templates */}
@@ -144,6 +149,37 @@ export default function ProjectsPage() {
                   onChange={e => setDescription(e.target.value)}
                 />
               </div>
+              {/* Mode selector (flagship+ only) */}
+              {expertAllowed && (
+                <div className="space-y-2">
+                  <Label className="text-xs text-muted-foreground">项目模式</Label>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setProjectMode('standard')}
+                      className={`flex-1 rounded-lg border p-3 text-left transition-colors ${
+                        projectMode === 'standard' ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground/30'
+                      }`}
+                    >
+                      <p className="text-sm font-medium">完整 24 步</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">适合深度探索</p>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setProjectMode('expert')}
+                      className={`flex-1 rounded-lg border p-3 text-left transition-colors ${
+                        projectMode === 'expert' ? 'border-primary bg-primary/5' : 'hover:border-muted-foreground/30'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-sm font-medium">专家快车道 6 步</p>
+                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0">旗舰</Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-0.5">适合快速验证</p>
+                    </button>
+                  </div>
+                </div>
+              )}
               {createMutation.error && (
                 <p className="text-sm text-destructive">{createMutation.error.message}</p>
               )}
@@ -170,10 +206,12 @@ export default function ProjectsPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {projects.map(project => {
-            const clampedStep = Math.min(project.current_step, 24)
-            const phase = getPhaseForStep(clampedStep)
-            const step = getStepDef(clampedStep)
-            const isCompleted = project.current_step > 24
+            const isExpert = (project as { mode?: string }).mode === 'expert'
+            const maxStepForMode = isExpert ? 6 : 24
+            const clampedStep = Math.min(project.current_step, maxStepForMode)
+            const phase = getPhaseForStep(isExpert ? EXPERT_STEPS.find(s => s.number === clampedStep)?.phase ?? 1 : clampedStep <= 24 ? clampedStep : 24)
+            const step = isExpert ? EXPERT_STEPS.find(s => s.number === clampedStep) : getStepDef(clampedStep <= 24 ? clampedStep : 24)
+            const isCompleted = project.current_step > maxStepForMode
             return (
               <Card key={project.id} className="group relative hover:border-primary/30 transition-colors">
                 <Link href={`/project/${project.id}`}>
@@ -190,15 +228,16 @@ export default function ProjectsPage() {
                       <Badge variant="secondary" style={{ borderColor: phase.color, color: phase.color }}>
                         P{phase.number} {phase.nameZh}
                       </Badge>
+                      {isExpert && <Badge variant="outline" className="text-[10px] px-1.5 py-0">快车道</Badge>}
                       <span className="text-xs text-muted-foreground">
-                        {isCompleted ? '已完成全部24步' : `第${project.current_step}步 · ${step.nameZh}`}
+                        {isCompleted ? (isExpert ? '已完成全部6步' : '已完成全部24步') : `第${project.current_step}步 · ${step?.nameZh ?? ''}`}
                       </span>
                     </div>
                     <div className="mt-3 h-1.5 bg-muted rounded-full overflow-hidden">
                       <div
                         className="h-full rounded-full"
                         style={{
-                          width: `${Math.min((project.current_step / 24) * 100, 100)}%`,
+                          width: `${Math.min((project.current_step / maxStepForMode) * 100, 100)}%`,
                           background: `linear-gradient(90deg, #4ADE80, ${phase.color})`,
                         }}
                       />

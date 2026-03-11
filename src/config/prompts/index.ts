@@ -22,6 +22,12 @@ import { STEP_21_PIVOT } from './step21-pivot'
 import { STEP_22_GROWTH } from './step22-growth'
 import { STEP_23_ROADMAP } from './step23-roadmap'
 import { STEP_24_SCALE } from './step24-scale'
+import { EXPERT_01_DISCOVER } from './expert01-discover'
+import { EXPERT_02_DEFINE } from './expert02-define'
+import { EXPERT_03_IDEATE } from './expert03-ideate'
+import { EXPERT_04_DEVELOP } from './expert04-develop'
+import { EXPERT_05_VALIDATE } from './expert05-validate'
+import { EXPERT_06_EVOLVE } from './expert06-evolve'
 
 const STEP_PROMPTS: Record<number, string> = {
   1: STEP_01_TRENDS,
@@ -50,6 +56,24 @@ const STEP_PROMPTS: Record<number, string> = {
   24: STEP_24_SCALE,
 }
 
-export function getStepPrompt(stepNumber: number, stepName: string, framework: string | undefined, objective: string): string {
+const EXPERT_PROMPTS: Record<number, string> = {
+  1: EXPERT_01_DISCOVER,
+  2: EXPERT_02_DEFINE,
+  3: EXPERT_03_IDEATE,
+  4: EXPERT_04_DEVELOP,
+  5: EXPERT_05_VALIDATE,
+  6: EXPERT_06_EVOLVE,
+}
+
+export function getStepPrompt(
+  stepNumber: number,
+  stepName: string,
+  framework: string | undefined,
+  objective: string,
+  mode?: 'standard' | 'expert'
+): string {
+  if (mode === 'expert') {
+    return EXPERT_PROMPTS[stepNumber] ?? STEP_PROMPTS[stepNumber]!
+  }
   return STEP_PROMPTS[stepNumber]!
 }

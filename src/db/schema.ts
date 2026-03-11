@@ -5,6 +5,7 @@ export const userTierEnum = pgEnum('user_tier', ['free', 'premium', 'flagship', 
 export const stepStatusEnum = pgEnum('step_status', ['locked', 'active', 'done'])
 export const gateStatusEnum = pgEnum('gate_status', ['locked', 'ready', 'passed', 'failed'])
 export const projectStatusEnum = pgEnum('project_status', ['active', 'completed', 'archived'])
+export const projectModeEnum = pgEnum('project_mode', ['standard', 'expert'])
 
 // Users (extends Supabase auth.users)
 export const profiles = pgTable('profiles', {
@@ -24,6 +25,7 @@ export const projects = pgTable('projects', {
   userId: uuid('user_id').notNull().references(() => profiles.id, { onDelete: 'cascade' }),
   name: text('name').notNull(),
   description: text('description'),
+  mode: projectModeEnum('mode').notNull().default('standard'),
   currentStep: integer('current_step').notNull().default(1),
   status: projectStatusEnum('status').notNull().default('active'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

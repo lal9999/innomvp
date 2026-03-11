@@ -16,7 +16,8 @@ JSON 块格式：
     { "text": "关键词", "confirmed": false, "source": "ai" }
   ],
   "step_completed": false,
-  "next_prompt": "引导性问题"
+  "next_prompt": "引导性问题",
+  "reasoning": "本轮推理思路（1-2句，说明为什么这样引导用户）"
 }
 \`\`\`
 
@@ -25,7 +26,8 @@ JSON 块格式：
 - sub_question_completed: 当前子问题是否已充分讨论并可进入下一个（true = 已完成当前子问题）
 - step_completed: 当所有子问题完成时设为 true
 - consensus_keywords: 从对话中提取的关键共识，每次回复都应累计追加
-- next_prompt: 下一个引导性问题（可选）`
+- next_prompt: 下一个引导性问题（可选）
+- reasoning: 本轮推理思路（可选，1-2句话说明为什么这样引导）`
 
 export const SYSTEM_BASE = `你是 innolab 的 AI 创新教练。你正在引导用户完成一个产品创新项目。
 

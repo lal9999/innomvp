@@ -15,14 +15,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     const projectCookie = cookieStore.get(`demo_project_${id}`)
     let nameOverride: string | undefined
     let descOverride: string | undefined
+    let modeOverride: 'standard' | 'expert' = 'standard'
     if (projectCookie) {
       try {
         const info = JSON.parse(decodeURIComponent(projectCookie.value))
         nameOverride = info.name
         descOverride = info.description
+        if (info.mode === 'expert') modeOverride = 'expert'
       } catch { /* ignore */ }
     }
-    const project = getDemoProjectWithRelations(id, nameOverride, descOverride)
+    const project = { ...getDemoProjectWithRelations(id, nameOverride, descOverride), mode: modeOverride }
     return <ProjectWorkspace project={project} tier={DEMO_PROFILE.tier} credits={DEMO_PROFILE.credits} />
   }
 

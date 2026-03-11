@@ -20,6 +20,7 @@ export const aiOutputSchema = z.object({
   })).default([]),
   step_completed: z.preprocess(v => v === 'true' || v === true, z.boolean()),
   next_prompt: z.string().optional(),
+  reasoning: z.string().optional(),
 })
 
 export type AIStructuredOutput = z.infer<typeof aiOutputSchema>

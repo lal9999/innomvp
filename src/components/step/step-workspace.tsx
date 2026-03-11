@@ -14,7 +14,7 @@ import { ChatPanel } from '@/components/chat/chat-panel'
 import { ChatInput } from '@/components/chat/chat-input'
 import { ConsensusSidebar, type ConsensusKeyword, type PreviousStepInsight } from '@/components/chat/consensus-sidebar'
 import { ModelSelector } from '@/components/chat/model-selector'
-import { getPhaseForStep, getGateAfterStep, getGateForStep, getGatePhases, getGateSteps, STEPS, GATES, type StepDef } from '@/config/steps'
+import { getPhaseForStep, getGateAfterStep, getExpertGateAfterStep, getGateForStep, getGatePhases, getGateSteps, STEPS, GATES, PHASES, TIER_FEATURES, type StepDef, type TierName } from '@/config/steps'
 import { PhaseIntroOverlay, type OverlayMode } from './phase-intro-overlay'
 import type { AiMode } from '@/config/prompts/base'
 import { createClient } from '@/lib/supabase/client'
@@ -58,6 +58,7 @@ export function StepWorkspace({
   credits: initialCredits,
   tier,
   previousInsights,
+  mode,
 }: {
   project: Project
   stepDef: StepDef
@@ -66,8 +67,10 @@ export function StepWorkspace({
   credits: number
   tier: string
   previousInsights?: PreviousStepInsight[]
+  mode?: 'standard' | 'expert'
 }) {
-  const phase = getPhaseForStep(stepDef.number)
+  const isExpert = mode === 'expert'
+  const phase = isExpert ? PHASES.find(p => p.number === stepDef.phase)! : getPhaseForStep(stepDef.number)
   const router = useRouter()
   const [keywords, setKeywords] = useState<ConsensusKeyword[]>([])
   const [subQuestionsCompleted, setSubQuestionsCompleted] = useState(0)
@@ -92,6 +95,7 @@ export function StepWorkspace({
   const currentGate = getGateForStep(stepDef.number)
   const currentGatePhases = getGatePhases(currentGate)
   const currentGateSteps = getGateSteps(currentGate)
+  const consultantAllowed = TIER_FEATURES[tier as TierName]?.consultantMode ?? false
   const [selectedModel, setSelectedModel] = useState<'claude' | 'minimax'>('minimax')
   const [aiMode, setAiMode] = useState<AiMode>('coach')
   const [credits, setCredits] = useState(initialCredits)
@@ -142,7 +146,7 @@ export function StepWorkspace({
         // Step completion (UI state regardless of demo/real)
         if (structuredData.step_completed) {
           setStepCompleted(true)
-          const gate = getGateAfterStep(stepDef.number)
+          const gate = (isExpert ? getExpertGateAfterStep : getGateAfterStep)(stepDef.number)
           if (gate) {
             toast.success(`恭喜完成阶段探索！`, {
               description: `${gate.nameZh}已解锁 — 准备进行 Gate ${gate.number} 审查`,
@@ -217,7 +221,7 @@ export function StepWorkspace({
             }
 
             // Check if this step triggers a Gate
-            const gate = getGateAfterStep(stepDef.number)
+            const gate = (isExpert ? getExpertGateAfterStep : getGateAfterStep)(stepDef.number)
             if (gate) {
               await supabase
                 .from('gate_decisions')
@@ -302,7 +306,7 @@ export function StepWorkspace({
 
   return (
     <>
-    {isFirstStepOfPhase && showPhaseIntro && (
+    {!isExpert && isFirstStepOfPhase && showPhaseIntro && (
       overlayMode === 'gate-journey' ? (
         <PhaseIntroOverlay
           mode="gate-journey"
@@ -352,6 +356,11 @@ export function StepWorkspace({
             <h1 className="text-sm font-semibold truncate">
               第{String(stepDef.number).padStart(2, '0')}步 · {stepDef.nameZh}
             </h1>
+            {mode === 'expert' && (
+              <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-amber-500/50 text-amber-500 shrink-0">
+                快车道
+              </Badge>
+            )}
             {stepDef.framework && (
               <Badge variant="outline" className="text-xs shrink-0">
                 {stepDef.framework}
@@ -378,16 +387,18 @@ export function StepWorkspace({
               教练
             </button>
             <button
-              onClick={() => setAiMode('consultant')}
+              onClick={() => consultantAllowed && setAiMode('consultant')}
+              disabled={!consultantAllowed}
+              title={!consultantAllowed ? '升级至旗舰版解锁顾问模式' : undefined}
               className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs transition-colors ${
                 aiMode === 'consultant' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
-              }`}
+              } ${!consultantAllowed ? 'opacity-40 cursor-not-allowed' : ''}`}
             >
               <Lightbulb className="h-3 w-3" />
               顾问
             </button>
           </div>
-          <ModelSelector value={selectedModel} onChange={setSelectedModel} credits={credits} />
+          <ModelSelector value={selectedModel} onChange={setSelectedModel} credits={credits} tier={tier} />
           <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <Zap className="h-3.5 w-3.5" />
             <span>{credits}</span>
@@ -414,7 +425,7 @@ export function StepWorkspace({
                 </p>
               </div>
               {(() => {
-                const gate = getGateAfterStep(stepDef.number)
+                const gate = (isExpert ? getExpertGateAfterStep : getGateAfterStep)(stepDef.number)
                 if (gate) {
                   return (
                     <Link href={`/project/${project.id}`}>
@@ -442,7 +453,7 @@ export function StepWorkspace({
       {/* Body: Chat + Sidebar */}
       <div className="flex flex-1 overflow-hidden">
         <div className="flex flex-col flex-1">
-          <ChatPanel messages={messages} isLoading={isLoading} />
+          <ChatPanel messages={messages} isLoading={isLoading} cotVisible={TIER_FEATURES[tier as TierName]?.cotVisible ?? false} />
           <ChatInput
             onSubmit={handleSend}
             isLoading={isLoading}

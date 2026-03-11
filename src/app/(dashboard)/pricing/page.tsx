@@ -10,15 +10,15 @@ const TIERS = [
     name: '免费版',
     price: '¥0',
     period: '',
-    description: '体验方法论，看看是否适合你。',
+    description: '体验 Phase 1，看看是否适合你。',
     features: [
       { text: '100 积分', included: true },
-      { text: '步骤 1-8 可用', included: true },
+      { text: '步骤 1-4 (Phase 1)', included: true },
       { text: 'MiniMax AI 引擎', included: true },
       { text: '基础步骤产出', included: true },
       { text: '1 个项目', included: true },
-      { text: '全部 24 步', included: false },
       { text: 'Claude 高级模型', included: false },
+      { text: '顾问模式', included: false },
     ],
   },
   {
@@ -32,10 +32,10 @@ const TIERS = [
       { text: '300 积分/月', included: true },
       { text: '全部 24 步 + 3 关卡', included: true },
       { text: 'MiniMax + Claude 4.6', included: true },
-      { text: '可视化产出卡片', included: true },
+      { text: '教练推理可见 (CoT)', included: true },
       { text: '2 个项目', included: true },
       { text: '版本历史', included: true },
-      { text: '教练推理可见 (CoT)', included: false },
+      { text: '顾问模式', included: false },
     ],
   },
   {
@@ -46,12 +46,12 @@ const TIERS = [
     description: '完全透明，最大算力。',
     features: [
       { text: '1,600 积分/月', included: true },
-      { text: '全部 24 步 + 3 关卡', included: true },
+      { text: '24步 + 专家快车道（6步）', included: true },
       { text: 'Claude 4.6 优先', included: true },
+      { text: '顾问模式解锁', included: true },
       { text: '教练推理可见 (CoT)', included: true },
       { text: '5 个项目', included: true },
       { text: '积分加购', included: true },
-      { text: '优先支持', included: true },
     ],
   },
 ]
@@ -125,7 +125,7 @@ export default function PricingPage() {
             </div>
           </div>
           <p className="text-center text-xs text-muted-foreground mt-4">
-            所有套餐包含<strong className="text-foreground">双AI引擎</strong>：MiniMax（1积分/回复）快速探索，Claude 4.6（5积分/回复）深度分析。<strong className="text-foreground">积分加购</strong>随时可用。
+            免费版使用 MiniMax（1积分/回复）快速探索。高级版及以上可选 Claude 4.6（5积分/回复）深度分析。<strong className="text-foreground">积分加购</strong>随时可用。
           </p>
         </CardContent>
       </Card>
