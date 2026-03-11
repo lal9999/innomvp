@@ -124,13 +124,19 @@ function ChatBubble({ message }: { message: UIMessage }) {
           isCoach ? 'bg-card border' : 'bg-primary/10 text-foreground'
         )}
       >
-        <div className="whitespace-pre-wrap">{renderContent(displayContent)}</div>
+        {displayContent ? (
+          <div className="whitespace-pre-wrap">{renderContent(displayContent)}</div>
+        ) : (
+          !questionProgress && !keywords && (
+            <div className="whitespace-pre-wrap text-muted-foreground italic">AI 正在组织回复...</div>
+          )
+        )}
 
         {questionProgress && (
-          <div className="mt-2 pt-2 border-t border-border/30">
+          <div className={cn('pt-1', displayContent && 'mt-2 border-t border-border/30')}>
             <span className="text-[11px] text-muted-foreground">
               子问题 {questionProgress.current}
-              {questionProgress.completed ? ' ✓' : ' 进行中'}
+              {questionProgress.completed ? ' ✓ 已完成' : ' · 讨论中'}
             </span>
           </div>
         )}

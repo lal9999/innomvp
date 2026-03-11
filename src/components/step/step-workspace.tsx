@@ -71,6 +71,7 @@ export function StepWorkspace({
   const router = useRouter()
   const [keywords, setKeywords] = useState<ConsensusKeyword[]>([])
   const [subQuestionsCompleted, setSubQuestionsCompleted] = useState(0)
+  const [currentSubQuestion, setCurrentSubQuestion] = useState(0) // 0 = not started, 1+ = active
   const [stepCompleted, setStepCompleted] = useState(false)
   const [showPhaseIntro, setShowPhaseIntro] = useState(true)
 
@@ -131,6 +132,7 @@ export function StepWorkspace({
         }
 
         // Track sub-question progress
+        setCurrentSubQuestion(structuredData.sub_question_index)
         if (structuredData.sub_question_completed) {
           setSubQuestionsCompleted(prev =>
             Math.max(prev, structuredData.sub_question_index)
@@ -452,6 +454,7 @@ export function StepWorkspace({
           step={stepDef}
           keywords={keywords}
           subQuestionsCompleted={subQuestionsCompleted}
+          currentSubQuestion={currentSubQuestion}
           onToggleKeyword={handleToggleKeyword}
           previousInsights={previousInsights}
         />

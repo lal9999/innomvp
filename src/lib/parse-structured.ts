@@ -9,16 +9,16 @@ function normalizeSource(val: unknown): 'ai' | 'user' {
   return 'user'
 }
 
-// Zod schema for AI structured output
+// Zod schema for AI structured output — lenient: coerce types for MiniMax compatibility
 export const aiOutputSchema = z.object({
-  sub_question_index: z.number().int().min(1),
-  sub_question_completed: z.boolean(),
+  sub_question_index: z.coerce.number().int().min(1),
+  sub_question_completed: z.preprocess(v => v === 'true' || v === true, z.boolean()),
   consensus_keywords: z.array(z.object({
     text: z.string(),
-    confirmed: z.boolean(),
+    confirmed: z.preprocess(v => v === 'true' || v === true, z.boolean()),
     source: z.unknown().transform(normalizeSource),
-  })),
-  step_completed: z.boolean(),
+  })).default([]),
+  step_completed: z.preprocess(v => v === 'true' || v === true, z.boolean()),
   next_prompt: z.string().optional(),
 })
 
@@ -26,32 +26,50 @@ export type AIStructuredOutput = z.infer<typeof aiOutputSchema>
 
 /**
  * Parse structured JSON from AI assistant message.
- * Handles both ```json blocks and raw JSON at end of message.
- * Returns null if no valid structured data found.
+ * Handles ```json blocks, bare ``` blocks, and raw JSON at end of message.
+ * ALWAYS strips JSON/code blocks from display — even if validation fails.
  */
 export function parseStructuredOutput(content: string): {
   displayContent: string
   structuredData: AIStructuredOutput | null
 } {
-  // Try ```json block first
-  const jsonBlockMatch = content.match(/```json\n([\s\S]*?)\n```/)
-  if (jsonBlockMatch) {
-    try {
-      const parsed = JSON.parse(jsonBlockMatch[1])
-      const validated = aiOutputSchema.safeParse(parsed)
-      if (validated.success) {
-        const displayContent = content.replace(/```json\n[\s\S]*?\n```/, '').trim()
-        return { displayContent, structuredData: validated.data }
-      }
-    } catch {
-      // Fall through
-    }
+  // 1. Match any code-fenced block (```json, ```, or ```JSON — lenient whitespace)
+  const codeBlockRegex = /```(?:json|JSON)?\s*\n?([\s\S]*?)\n?\s*```/g
+  const blocks: Array<{ full: string; inner: string }> = []
+  let m
+  while ((m = codeBlockRegex.exec(content)) !== null) {
+    blocks.push({ full: m[0], inner: m[1] })
   }
 
-  // Try to find JSON object at the end of message
+  if (blocks.length > 0) {
+    // Try each block (prefer last one — most likely the structured output)
+    for (let i = blocks.length - 1; i >= 0; i--) {
+      const { full, inner } = blocks[i]
+      try {
+        const parsed = JSON.parse(inner.trim())
+        const validated = aiOutputSchema.safeParse(parsed)
+        // Always strip this code block
+        const displayContent = content.replace(full, '').trim()
+        if (validated.success) {
+          return { displayContent, structuredData: validated.data }
+        }
+        // JSON parsed but schema mismatch — still strip it
+        return { displayContent, structuredData: null }
+      } catch {
+        // Not valid JSON in this block — continue trying others
+      }
+    }
+    // None valid — strip all code blocks from display anyway
+    let cleaned = content
+    for (const { full } of blocks) {
+      cleaned = cleaned.replace(full, '')
+    }
+    return { displayContent: cleaned.trim(), structuredData: null }
+  }
+
+  // 2. Try raw JSON object at end of message (no code fence)
   const lastBraceIndex = content.lastIndexOf('}')
   if (lastBraceIndex !== -1) {
-    // Walk backwards to find matching opening brace
     let depth = 0
     let startIndex = -1
     for (let i = lastBraceIndex; i >= 0; i--) {
@@ -63,16 +81,20 @@ export function parseStructuredOutput(content: string): {
       }
     }
     if (startIndex !== -1) {
+      const jsonStr = content.substring(startIndex, lastBraceIndex + 1)
       try {
-        const jsonStr = content.substring(startIndex, lastBraceIndex + 1)
         const parsed = JSON.parse(jsonStr)
         const validated = aiOutputSchema.safeParse(parsed)
+        const displayContent = content.substring(0, startIndex).trim()
         if (validated.success) {
-          const displayContent = content.substring(0, startIndex).trim()
           return { displayContent, structuredData: validated.data }
         }
+        // Strip if it looks like our schema (has sub_question_index)
+        if (parsed && typeof parsed === 'object' && 'sub_question_index' in parsed) {
+          return { displayContent, structuredData: null }
+        }
       } catch {
-        // Fall through
+        // Not valid JSON — leave content unchanged
       }
     }
   }

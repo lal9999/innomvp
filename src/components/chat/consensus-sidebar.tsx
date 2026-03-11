@@ -22,16 +22,20 @@ export function ConsensusSidebar({
   step,
   keywords,
   subQuestionsCompleted,
+  currentSubQuestion = 0,
   onToggleKeyword,
   previousInsights,
 }: {
   step: StepDef
   keywords: ConsensusKeyword[]
   subQuestionsCompleted: number
+  currentSubQuestion?: number // 1-indexed: which sub-question AI is currently on
   onToggleKeyword?: (index: number) => void
   previousInsights?: PreviousStepInsight[]
 }) {
-  const progress = Math.min(subQuestionsCompleted / step.subQuestions, 1)
+  // Use the higher of completed count vs current-1 (if AI is on Q3, at least Q1&Q2 are done)
+  const effectiveCompleted = Math.max(subQuestionsCompleted, currentSubQuestion > 0 ? currentSubQuestion - 1 : 0)
+  const progress = Math.min(effectiveCompleted / step.subQuestions, 1)
   const confirmedCount = keywords.filter(k => k.confirmed).length
 
   return (
@@ -55,7 +59,7 @@ export function ConsensusSidebar({
         <CardHeader className="pb-2">
           <CardTitle className="text-xs font-medium flex items-center justify-between">
             对话进度
-            <span className="text-muted-foreground font-normal">{subQuestionsCompleted}/{step.subQuestions}</span>
+            <span className="text-muted-foreground font-normal">{effectiveCompleted}/{step.subQuestions}</span>
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -67,8 +71,11 @@ export function ConsensusSidebar({
           </div>
           <div className="space-y-0.5">
             {step.subQuestionTitles.map((title, i) => {
-              const isCompleted = i < subQuestionsCompleted
-              const isCurrent = i === subQuestionsCompleted && subQuestionsCompleted < step.subQuestions
+              const qNum = i + 1 // 1-indexed
+              const isCompleted = qNum <= effectiveCompleted
+              const isCurrent = currentSubQuestion > 0
+                ? qNum === currentSubQuestion && !isCompleted
+                : qNum === effectiveCompleted + 1 && effectiveCompleted < step.subQuestions
               return (
                 <div
                   key={i}
