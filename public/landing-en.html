@@ -48,8 +48,41 @@ nav.scrolled{background:rgba(250,250,248,0.85);backdrop-filter:blur(20px) satura
 .lang-toggle svg{width:14px;height:14px}
 .nav-cta{padding:9px 22px;background:linear-gradient(135deg,var(--m1),#0E9F6E);color:#fff;border-radius:100px;font-size:13px;font-weight:600;transition:all 0.3s}
 .nav-cta:hover{background:linear-gradient(135deg,#16A34A,#0891B2);transform:translateY(-1px);box-shadow:0 4px 20px rgba(34,197,94,0.3)}
-.nav-login{padding:9px 20px;border-radius:100px;font-size:13px;font-weight:600;color:var(--text-2);border:1px solid var(--border);transition:all 0.3s;background:transparent}
-.nav-login:hover{color:var(--text-1);border-color:var(--border-hover);background:rgba(255,255,255,0.04);transform:translateY(-1px)}
+.nav-hamburger{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--border);cursor:pointer;transition:all 0.2s;background:transparent}
+.nav-hamburger:hover{border-color:var(--border-hover);background:rgba(255,255,255,0.04)}
+.nav-hamburger svg{width:18px;height:18px;color:var(--text-2)}
+
+/* SIDE PANEL */
+.sp-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;opacity:0;pointer-events:none;transition:opacity 0.3s}
+.sp-overlay.open{opacity:1;pointer-events:auto}
+.side-panel{position:fixed;top:0;right:0;bottom:0;width:320px;max-width:85vw;background:var(--bg-card);border-left:1px solid var(--border);z-index:201;transform:translateX(100%);transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);padding:32px 28px;display:flex;flex-direction:column;gap:28px}
+.sp-overlay.open .side-panel{transform:translateX(0)}
+.sp-close{position:absolute;top:16px;right:16px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;transition:background 0.2s;color:var(--text-3)}
+.sp-close:hover{background:rgba(255,255,255,0.06);color:var(--text-1)}
+.sp-section{display:flex;flex-direction:column;gap:12px}
+.sp-title{font-size:15px;font-weight:600;color:var(--text-1);line-height:1.5}
+.sp-subtitle{font-size:13px;color:var(--text-3)}
+.sp-login-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:12px;background:var(--text-1);color:var(--bg);font-size:14px;font-weight:600;transition:all 0.2s;cursor:pointer;text-decoration:none}
+.sp-login-btn:hover{background:#E4E4E7;transform:translateY(-1px)}
+.sp-login-btn svg{width:16px;height:16px}
+.sp-divider{display:flex;align-items:center;gap:12px;color:var(--text-3);font-size:12px;font-weight:600;letter-spacing:0.05em}
+.sp-divider::before,.sp-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.sp-option{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;cursor:pointer;transition:all 0.2s;color:var(--text-2);font-size:14px}
+.sp-option:hover{background:rgba(255,255,255,0.04);color:var(--text-1)}
+.sp-option.active{background:var(--m1-soft);color:var(--m1)}
+.sp-option svg{width:18px;height:18px;flex-shrink:0}
+
+/* PARTICLES */
+.particle{position:absolute;border-radius:2px;pointer-events:none;opacity:0.5}
+@keyframes float-slow{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes float-med{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-8px) rotate(45deg)}}
+
+/* FINAL CTA */
+.final-cta{padding:100px 0;text-align:center;position:relative;overflow:hidden}
+.final-cta::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,var(--m1-soft),transparent 70%);pointer-events:none}
+.final-cta h2{font-family:var(--serif);font-size:clamp(32px,4vw,48px);font-weight:400;letter-spacing:-0.02em;margin-bottom:16px;position:relative}
+.final-cta p{font-size:16px;color:var(--text-2);margin-bottom:40px;position:relative}
+.final-cta .hero-actions{position:relative}
 
 /* ===== HERO ===== */
 .hero{padding:180px 0 120px;position:relative;overflow:hidden}
@@ -75,8 +108,8 @@ nav.scrolled{background:rgba(250,250,248,0.85);backdrop-filter:blur(20px) satura
 .social-proof{padding:60px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
 .proof-inner{display:flex;align-items:center;justify-content:center;gap:48px;flex-wrap:wrap}
 .proof-item{text-align:center}
-.proof-num{font-family:var(--serif);font-size:36px;font-weight:400;letter-spacing:-0.02em;background:linear-gradient(135deg,var(--m1),var(--m2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.proof-label{font-size:13px;color:var(--text-3);margin-top:4px}
+.proof-num{font-family:var(--serif);font-size:clamp(48px,6vw,64px);font-weight:400;letter-spacing:-0.03em;background:linear-gradient(135deg,var(--m1),var(--m2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+.proof-label{font-size:14px;color:var(--text-3);margin-top:8px;text-transform:uppercase;letter-spacing:0.06em;font-weight:500}
 
 /* ===== PROBLEM ===== */
 .problem{background:var(--bg-warm)}
@@ -311,6 +344,8 @@ footer{padding:48px 0;border-top:1px solid var(--border)}
   .container{padding:0 20px}
   .pricing-grid{grid-template-columns:1fr}
   .nav-links .nav-link-text{display:none}
+  .nav-cta span{display:none}
+  .nav-cta{padding:9px 16px}
   .hero h1{font-size:40px}
   .dash-grid{grid-template-columns:repeat(4,1fr)}
   .dash-phase{grid-column:span 2}
@@ -426,12 +461,10 @@ body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
       <a href="#how" class="nav-link-text">How it Works</a>
       <a href="#interfaces" class="nav-link-text">Product</a>
       <a href="#pricing" class="nav-link-text">Pricing</a>
-      <a href="/landing-zh" class="lang-toggle">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        中文
-      </a>
-      <a href="/register" class="nav-cta">Get Started Free</a>
-      <a href="/login" class="nav-login">Sign In</a>
+      <a href="/register" class="nav-cta">Get Started</a>
+      <button class="nav-hamburger" onclick="document.getElementById('sp-overlay').classList.add('open')" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
     </div>
   </div>
 </nav>
@@ -443,6 +476,12 @@ body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
   </div>
+  <div class="particle" style="width:5px;height:5px;background:var(--m1);top:18%;left:8%;animation:float-slow 6s ease-in-out infinite"></div>
+  <div class="particle" style="width:4px;height:4px;background:var(--m2);top:35%;right:12%;animation:float-med 5s ease-in-out infinite 1s"></div>
+  <div class="particle" style="width:3px;height:3px;background:var(--m3);top:60%;left:15%;animation:float-slow 7s ease-in-out infinite 2s"></div>
+  <div class="particle" style="width:5px;height:5px;background:var(--m1);top:75%;right:8%;animation:float-med 4.5s ease-in-out infinite 0.5s"></div>
+  <div class="particle" style="width:3px;height:3px;background:var(--m2);top:25%;left:45%;animation:float-slow 8s ease-in-out infinite 3s"></div>
+  <div class="particle" style="width:4px;height:4px;background:var(--m1);top:85%;left:50%;animation:float-med 6s ease-in-out infinite 1.5s"></div>
   <div class="container hero-content">
     <div class="hero-badge"><span class="dot"></span>AI-Powered Product Innovation</div>
     <h1>From a vague idea<br>to an <em>actual product</em></h1>
@@ -458,10 +497,10 @@ body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
 <div class="social-proof">
   <div class="container">
     <div class="proof-inner">
-      <div class="proof-item"><div class="proof-num">24</div><div class="proof-label">Innovation Steps</div></div>
-      <div class="proof-item"><div class="proof-num">6</div><div class="proof-label">Phase Framework</div></div>
-      <div class="proof-item"><div class="proof-num">3</div><div class="proof-label">Gate Treasures</div></div>
-      <div class="proof-item"><div class="proof-num">2-3h</div><div class="proof-label">Idea to Opportunity Map</div></div>
+      <div class="proof-item"><div class="proof-num" data-target="24">0</div><div class="proof-label">Innovation Steps</div></div>
+      <div class="proof-item"><div class="proof-num" data-target="6">0</div><div class="proof-label">Phase Framework</div></div>
+      <div class="proof-item"><div class="proof-num" data-target="3">0</div><div class="proof-label">Gate Reviews</div></div>
+      <div class="proof-item"><div class="proof-num" data-suffix="h" data-target="2">0h</div><div class="proof-label">Idea to Plan</div></div>
     </div>
   </div>
 </div>
@@ -892,6 +931,20 @@ body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
   </div>
 </section>
 
+<section class="final-cta">
+  <div class="container">
+    <h2>Ready to start your <em>innovation journey</em>?</h2>
+    <p>From a vague idea to a complete product plan, with AI coaching every step.</p>
+    <div class="hero-actions">
+      <a href="/register" class="btn-primary">Get Started Free</a>
+      <a href="#how" class="btn-secondary">Watch Demo</a>
+    </div>
+  </div>
+  <div class="particle" style="width:5px;height:5px;background:var(--m1);top:20%;left:10%;animation:float-slow 5s ease-in-out infinite"></div>
+  <div class="particle" style="width:4px;height:4px;background:var(--m2);top:40%;right:15%;animation:float-med 6s ease-in-out infinite 1s"></div>
+  <div class="particle" style="width:3px;height:3px;background:var(--m3);bottom:25%;left:20%;animation:float-slow 7s ease-in-out infinite 2s"></div>
+</section>
+
 <!-- FOOTER -->
 <footer>
   <div class="container">
@@ -936,7 +989,56 @@ body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
   </div>
 </footer>
 
+<!-- Side Panel -->
+<div class="sp-overlay" id="sp-overlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="side-panel">
+    <button class="sp-close" onclick="document.getElementById('sp-overlay').classList.remove('open')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="sp-section">
+      <div class="sp-title">Sign in to access all innolab features</div>
+      <div class="sp-subtitle">Advanced AI models, version history, more projects</div>
+      <a href="/login" class="sp-login-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Sign In
+      </a>
+    </div>
+    <div class="sp-divider">Settings</div>
+    <div class="sp-section">
+      <a href="/landing-zh" class="sp-option">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        中文
+      </a>
+      <div class="sp-option" id="sp-theme-light" onclick="setTheme('light')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        Light Mode
+      </div>
+      <div class="sp-option active" id="sp-theme-dark" onclick="setTheme('dark')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        Dark Mode
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
+/* Theme toggle */
+function setTheme(t){
+  var r=document.documentElement.style;
+  var dl=document.getElementById('sp-theme-dark');
+  var ll=document.getElementById('sp-theme-light');
+  if(t==='light'){
+    r.setProperty('--bg','#F8F9FA');r.setProperty('--bg-warm','#F0F1F3');r.setProperty('--bg-card','#FFFFFF');
+    r.setProperty('--text-1','#18181B');r.setProperty('--text-2','#52525B');r.setProperty('--text-3','#A1A1AA');
+    r.setProperty('--border','rgba(0,0,0,0.08)');r.setProperty('--border-hover','rgba(0,0,0,0.15)');
+    dl.classList.remove('active');ll.classList.add('active');
+  }else{
+    r.setProperty('--bg','#0A0A0C');r.setProperty('--bg-warm','#111114');r.setProperty('--bg-card','#18181B');
+    r.setProperty('--text-1','#FAFAFA');r.setProperty('--text-2','#A1A1AA');r.setProperty('--text-3','#52525B');
+    r.setProperty('--border','rgba(255,255,255,0.06)');r.setProperty('--border-hover','rgba(255,255,255,0.12)');
+    ll.classList.remove('active');dl.classList.add('active');
+  }
+}
 // Nav scroll behavior
 const nav = document.getElementById('nav');
 window.addEventListener('scroll', () => {
@@ -1059,6 +1161,31 @@ if (gatePreview) {
     },{threshold:0.2,rootMargin:'0px 0px -60px 0px'});
     mo.observe(ms);
   }
+})();
+
+/* CountUp animation */
+;(function(){
+  var nums=document.querySelectorAll('.proof-num[data-target]');
+  var done=false;
+  var co=new IntersectionObserver(function(entries){
+    if(entries[0].isIntersecting&&!done){
+      done=true;
+      nums.forEach(function(el){
+        var target=parseInt(el.dataset.target);
+        var suffix=el.dataset.suffix||'';
+        var start=0;var dur=1200;var startT=null;
+        function step(ts){
+          if(!startT)startT=ts;
+          var p=Math.min((ts-startT)/dur,1);
+          var ease=1-Math.pow(1-p,3);
+          el.textContent=Math.round(start+ease*(target-start))+suffix;
+          if(p<1)requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+  },{threshold:0.3});
+  if(nums.length)co.observe(nums[0].closest('.social-proof'));
 })();
 </script>
 </body>
