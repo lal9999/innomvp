@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -49,7 +49,7 @@ nav.scrolled{background:rgba(250,250,248,0.85);backdrop-filter:blur(20px) satura
 .nav-cta{padding:9px 22px;background:linear-gradient(135deg,var(--m1),#0E9F6E);color:#fff;border-radius:100px;font-size:13px;font-weight:600;transition:all 0.3s}
 .nav-cta:hover{background:linear-gradient(135deg,#16A34A,#0891B2);transform:translateY(-1px);box-shadow:0 4px 20px rgba(34,197,94,0.3)}
 .nav-hamburger{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--border);cursor:pointer;transition:all 0.2s;background:transparent}
-.nav-hamburger:hover{border-color:var(--border-hover);background:rgba(255,255,255,0.04)}
+.nav-hamburger:hover{border-color:var(--border-hover);background:rgba(0,0,0,0.04)}
 .nav-hamburger svg{width:18px;height:18px;color:var(--text-2)}
 
 /* SIDE PANEL */
@@ -58,17 +58,17 @@ nav.scrolled{background:rgba(250,250,248,0.85);backdrop-filter:blur(20px) satura
 .side-panel{position:fixed;top:0;right:0;bottom:0;width:320px;max-width:85vw;background:var(--bg-card);border-left:1px solid var(--border);z-index:201;transform:translateX(100%);transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);padding:32px 28px;display:flex;flex-direction:column;gap:28px}
 .sp-overlay.open .side-panel{transform:translateX(0)}
 .sp-close{position:absolute;top:16px;right:16px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;transition:background 0.2s;color:var(--text-3)}
-.sp-close:hover{background:rgba(255,255,255,0.06);color:var(--text-1)}
+.sp-close:hover{background:rgba(0,0,0,0.05);color:var(--text-1)}
 .sp-section{display:flex;flex-direction:column;gap:12px}
 .sp-title{font-size:15px;font-weight:600;color:var(--text-1);line-height:1.5}
 .sp-subtitle{font-size:13px;color:var(--text-3)}
-.sp-login-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:12px;background:var(--text-1);color:var(--bg);font-size:14px;font-weight:600;transition:all 0.2s;cursor:pointer;text-decoration:none}
-.sp-login-btn:hover{background:#E4E4E7;transform:translateY(-1px)}
+.sp-login-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:12px;background:#1A1A1A;color:#fff;font-size:14px;font-weight:600;transition:all 0.2s;cursor:pointer;text-decoration:none}
+.sp-login-btn:hover{background:#333;transform:translateY(-1px)}
 .sp-login-btn svg{width:16px;height:16px}
 .sp-divider{display:flex;align-items:center;gap:12px;color:var(--text-3);font-size:12px;font-weight:600;letter-spacing:0.05em}
 .sp-divider::before,.sp-divider::after{content:'';flex:1;height:1px;background:var(--border)}
 .sp-option{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;cursor:pointer;transition:all 0.2s;color:var(--text-2);font-size:14px}
-.sp-option:hover{background:rgba(255,255,255,0.04);color:var(--text-1)}
+.sp-option:hover{background:rgba(0,0,0,0.04);color:var(--text-1)}
 .sp-option.active{background:var(--m1-soft);color:var(--m1)}
 .sp-option svg{width:18px;height:18px;flex-shrink:0}
 
@@ -165,7 +165,7 @@ nav.scrolled{background:rgba(250,250,248,0.85);backdrop-filter:blur(20px) satura
 .phase-card .output-val{font-size:14px;font-weight:600;color:var(--text-1)}
 
 /* ===== INTERFACES ===== */
-.interfaces{background:var(--text-1);color:#fff;overflow:hidden}
+.interfaces{background:#1A1A1A;color:#fff;overflow:hidden}
 .interfaces .section-label{color:rgba(255,255,255,0.35)}
 .interfaces h2{font-family:var(--serif);font-size:clamp(32px,4vw,48px);font-weight:400;line-height:1.15;letter-spacing:-0.02em;margin-bottom:64px}
 .interface-block{margin-bottom:80px}
@@ -289,7 +289,7 @@ nav.scrolled{background:rgba(250,250,248,0.85);backdrop-filter:blur(20px) satura
 .price-card .pc-features li{font-size:13px;color:var(--text-2);display:flex;align-items:flex-start;gap:8px;line-height:1.4}
 .price-card .pc-features li::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--m2-light);flex-shrink:0;margin-top:1px;background-image:url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 10 10' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 5L4.5 7.5L8 3' stroke='%23059669' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center}
 .price-card .pc-btn{display:block;width:100%;padding:12px;text-align:center;border-radius:10px;font-size:14px;font-weight:600;transition:all 0.25s}
-.price-card .pc-btn.btn-dark{background:var(--text-1);color:#fff}
+.price-card .pc-btn.btn-dark{background:#1A1A1A;color:#fff}
 .price-card .pc-btn.btn-dark:hover{background:#333}
 .price-card .pc-btn.btn-outline{border:1px solid var(--border);color:var(--text-1)}
 .price-card .pc-btn.btn-outline:hover{border-color:var(--text-1)}
@@ -298,12 +298,12 @@ nav.scrolled{background:rgba(250,250,248,0.85);backdrop-filter:blur(20px) satura
 
 /* ===== CTA ===== */
 .cta-section{text-align:center}
-.cta-card{background:var(--text-1);color:#fff;border-radius:24px;padding:80px 48px;max-width:900px;margin:0 auto;position:relative;overflow:hidden}
+.cta-card{background:#1A1A1A;color:#fff;border-radius:24px;padding:80px 48px;max-width:900px;margin:0 auto;position:relative;overflow:hidden}
 .cta-card::before{content:"";position:absolute;width:400px;height:400px;border-radius:50%;background:var(--m1);filter:blur(150px);opacity:0.1;top:-100px;right:-100px}
 .cta-card::after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:var(--m2);filter:blur(120px);opacity:0.08;bottom:-80px;left:-50px}
 .cta-card h2{font-family:var(--serif);font-size:clamp(28px,4vw,44px);font-weight:400;line-height:1.15;margin-bottom:16px;position:relative}
 .cta-card p{font-size:17px;color:rgba(255,255,255,0.55);margin-bottom:36px;position:relative}
-.cta-card .btn-light{display:inline-flex;padding:16px 36px;background:#fff;color:var(--text-1);border-radius:100px;font-size:16px;font-weight:600;transition:all 0.3s;position:relative}
+.cta-card .btn-light{display:inline-flex;padding:16px 36px;background:#fff;color:#1A1A1A;border-radius:100px;font-size:16px;font-weight:600;transition:all 0.3s;position:relative}
 .cta-card .btn-light:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(255,255,255,0.15)}
 
 /* ===== FOOTER ===== */
@@ -433,6 +433,39 @@ body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
   .demo-scene{transition:none}
   .demo-cursor,.s2-msg,.s2-kw,.s3-trophy,.s3-title,.s3-desc,.s3-artifact,.s1-step{transition:none}
 }
+
+/* ===== DARK THEME OVERRIDES ===== */
+html[data-theme="dark"]{
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.3),0 1px 2px rgba(0,0,0,0.4);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.4),0 1px 3px rgba(0,0,0,0.5);
+  --shadow-lg:0 12px 40px rgba(0,0,0,0.5),0 4px 12px rgba(0,0,0,0.4);
+  --shadow-xl:0 20px 60px rgba(0,0,0,0.6),0 8px 20px rgba(0,0,0,0.4);
+  --m1-light:rgba(34,197,94,0.15);--m2-light:rgba(6,182,212,0.15);--m3-light:rgba(20,184,166,0.15);
+}
+/* Nav */
+html[data-theme="dark"] nav.scrolled{background:rgba(10,10,12,0.85)}
+html[data-theme="dark"] .nav-hamburger:hover{background:rgba(255,255,255,0.04)}
+/* Side panel */
+html[data-theme="dark"] .sp-close:hover{background:rgba(255,255,255,0.06)}
+html[data-theme="dark"] .sp-option:hover{background:rgba(255,255,255,0.04)}
+html[data-theme="dark"] .sp-login-btn{background:#FAFAFA;color:#0A0A0C}
+html[data-theme="dark"] .sp-login-btn:hover{background:#E4E4E7}
+/* Hero */
+html[data-theme="dark"] .hero-bg .orb{opacity:0.18}
+html[data-theme="dark"] .btn-primary{background:linear-gradient(135deg,#FAFAFA,#E4E4E7);color:#1A1A1A}
+html[data-theme="dark"] .btn-primary:hover{background:#E4E4E7;color:#1A1A1A}
+html[data-theme="dark"] .btn-secondary{border-color:rgba(255,255,255,0.1)}
+html[data-theme="dark"] .btn-secondary:hover{border-color:rgba(255,255,255,0.2)}
+/* Coach */
+html[data-theme="dark"] .coach-bubble.from-user{background:rgba(255,255,255,0.04);color:var(--text-3)}
+/* Pricing */
+html[data-theme="dark"] .price-card .pc-btn.btn-dark{background:#FAFAFA;color:#0A0A0C}
+html[data-theme="dark"] .price-card .pc-btn.btn-dark:hover{background:#E4E4E7}
+/* Noise overlay */
+html[data-theme="dark"] body::before{opacity:0.04}
+/* Interfaces section - always dark, no change needed */
+/* Demo pip */
+html[data-theme="dark"] .demo-pip{background:rgba(255,255,255,0.15)}
 </style>
 </head>
 <body>
@@ -1009,11 +1042,11 @@ body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
         中文
       </a>
-      <div class="sp-option" id="sp-theme-light" onclick="setTheme('light')">
+      <div class="sp-option active" id="sp-theme-light" onclick="setTheme('light')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         Light Mode
       </div>
-      <div class="sp-option active" id="sp-theme-dark" onclick="setTheme('dark')">
+      <div class="sp-option" id="sp-theme-dark" onclick="setTheme('dark')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         Dark Mode
       </div>
@@ -1024,12 +1057,14 @@ body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
 <script>
 /* Theme toggle */
 function setTheme(t){
-  var r=document.documentElement.style;
+  var root=document.documentElement;
+  var r=root.style;
   var dl=document.getElementById('sp-theme-dark');
   var ll=document.getElementById('sp-theme-light');
+  root.setAttribute('data-theme',t);
   if(t==='light'){
-    r.setProperty('--bg','#F8F9FA');r.setProperty('--bg-warm','#F0F1F3');r.setProperty('--bg-card','#FFFFFF');
-    r.setProperty('--text-1','#18181B');r.setProperty('--text-2','#52525B');r.setProperty('--text-3','#A1A1AA');
+    r.setProperty('--bg','#FAFAF8');r.setProperty('--bg-warm','#F5F3EF');r.setProperty('--bg-card','#FFFFFF');
+    r.setProperty('--text-1','#1A1A1A');r.setProperty('--text-2','#555555');r.setProperty('--text-3','#999999');
     r.setProperty('--border','rgba(0,0,0,0.08)');r.setProperty('--border-hover','rgba(0,0,0,0.15)');
     dl.classList.remove('active');ll.classList.add('active');
   }else{

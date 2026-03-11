@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -435,6 +435,60 @@ body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
   .demo-scene{transition:none}
   .demo-cursor,.s2-msg,.s2-kw,.s3-trophy,.s3-title,.s3-desc,.s3-artifact,.s1-step{transition:none}
 }
+
+/* ===== LIGHT THEME OVERRIDES ===== */
+html[data-theme="light"]{
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.04),0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.06),0 1px 3px rgba(0,0,0,0.08);
+  --shadow-lg:0 12px 40px rgba(0,0,0,0.08),0 4px 12px rgba(0,0,0,0.06);
+  --shadow-xl:0 20px 60px rgba(0,0,0,0.10),0 8px 20px rgba(0,0,0,0.06);
+  --m1-light:#DCFCE7;--m2-light:#CFFAFE;--m3-light:#CCFBF1;
+}
+/* Nav */
+html[data-theme="light"] nav.scrolled{background:rgba(255,255,255,0.85)}
+html[data-theme="light"] .nav-hamburger:hover{background:rgba(0,0,0,0.04)}
+/* Side panel */
+html[data-theme="light"] .sp-close:hover{background:rgba(0,0,0,0.05)}
+html[data-theme="light"] .sp-option:hover{background:rgba(0,0,0,0.04)}
+html[data-theme="light"] .sp-login-btn{background:#1A1A1A;color:#fff}
+html[data-theme="light"] .sp-login-btn:hover{background:#333}
+/* Hero */
+html[data-theme="light"] .hero-bg .orb{opacity:0.08}
+html[data-theme="light"] .btn-primary{background:linear-gradient(135deg,#1A1A1A,#333);color:#fff}
+html[data-theme="light"] .btn-primary:hover{background:#333;color:#fff}
+/* Interfaces preview elements */
+html[data-theme="light"] .if-preview{background:rgba(0,0,0,0.02);border-color:rgba(0,0,0,0.08)}
+html[data-theme="light"] .dash-credits{background:rgba(0,0,0,0.04)}
+html[data-theme="light"] .dash-step{background:rgba(0,0,0,0.01);border-color:rgba(0,0,0,0.08)}
+html[data-theme="light"] .dash-step:not(.done):not(.active):hover{border-color:rgba(0,0,0,0.15);background:rgba(0,0,0,0.02)}
+html[data-theme="light"] .dash-gate.locked{background:rgba(0,0,0,0.02);border-color:rgba(0,0,0,0.1)}
+/* Workspace preview */
+html[data-theme="light"] .ws-left{border-right-color:rgba(0,0,0,0.08)}
+html[data-theme="light"] .ws-msg.user{background:rgba(0,0,0,0.04)}
+html[data-theme="light"] .ws-input{background:rgba(0,0,0,0.03);border-color:rgba(0,0,0,0.08)}
+html[data-theme="light"] .ws-right{border-left-color:rgba(0,0,0,0.08)}
+html[data-theme="light"] .ws-keyword.pending{background:rgba(0,0,0,0.02);border-color:rgba(0,0,0,0.06)}
+html[data-theme="light"] .ws-keyword.pending .kw-check{background:rgba(0,0,0,0.06)}
+/* Gate preview */
+html[data-theme="light"] .gate-preview{scrollbar-color:rgba(0,0,0,0.1) transparent}
+html[data-theme="light"] .gate-preview::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.1)}
+html[data-theme="light"] .gate-card .gc-ver.current{background:rgba(0,0,0,0.05);color:var(--text-2)}
+html[data-theme="light"] .gate-card .gc-dl{background:rgba(0,0,0,0.04)}
+html[data-theme="light"] .gate-card:hover .gc-dl{background:rgba(0,0,0,0.08)}
+/* Coach */
+html[data-theme="light"] .coach-bubble.from-user{background:#F0F0F0}
+/* Pricing buttons */
+html[data-theme="light"] .price-card .pc-btn.btn-light{background:#1A1A1A;color:#fff}
+html[data-theme="light"] .price-card .pc-btn.btn-light:hover{background:#333}
+/* CTA card - always dark */
+html[data-theme="light"] .cta-card .btn-cta{color:#1A1A1A}
+/* Demo frame preview - always dark (mock browser) */
+html[data-theme="light"] .demo-pip{background:rgba(0,0,0,0.12)}
+/* Final CTA particles */
+html[data-theme="light"] body::before{opacity:0.02}
+/* Demo animation elements inside mock browser stay dark */
+html[data-theme="light"] .s2-msg.user{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.08)}
+html[data-theme="light"] .s2-kw{background:rgba(255,255,255,0.03)}
 </style>
 </head>
 <body>
@@ -941,9 +995,11 @@ body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
 <script>
 /* Theme toggle */
 function setTheme(t){
-  var r=document.documentElement.style;
+  var root=document.documentElement;
+  var r=root.style;
   var dl=document.getElementById('sp-theme-dark');
   var ll=document.getElementById('sp-theme-light');
+  root.setAttribute('data-theme',t);
   if(t==='light'){
     r.setProperty('--bg','#F8F9FA');r.setProperty('--bg-warm','#F0F1F3');r.setProperty('--bg-card','#FFFFFF');
     r.setProperty('--text-1','#18181B');r.setProperty('--text-2','#52525B');r.setProperty('--text-3','#A1A1AA');
