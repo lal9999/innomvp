@@ -15,15 +15,27 @@ function getMessageText(message: UIMessage): string {
     .join('')
 }
 
-/** Render text with basic markdown bold support */
+/** Strip markdown syntax and render as clean plain text */
 function renderContent(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g)
-  return parts.map((part, i) => {
-    if (part.startsWith('**') && part.endsWith('**')) {
-      return <strong key={i} className="font-semibold text-foreground">{part.slice(2, -2)}</strong>
-    }
-    return <span key={i}>{part}</span>
-  })
+  let cleaned = text
+    // Remove markdown headers: ### Title → Title
+    .replace(/^#{1,6}\s+/gm, '')
+    // Remove bold: **text** → text
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    // Remove italic: *text* or _text_ → text
+    .replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '$1')
+    .replace(/(?<!_)_([^_]+)_(?!_)/g, '$1')
+    // Remove inline code: `text` → text
+    .replace(/`([^`]+)`/g, '$1')
+    // Remove blockquote markers: > text → text
+    .replace(/^>\s+/gm, '')
+    // Remove unordered list markers: - text or * text → text
+    .replace(/^[-*]\s+/gm, '')
+    // Collapse multiple blank lines into one
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+
+  return <span>{cleaned}</span>
 }
 
 export function ChatPanel({

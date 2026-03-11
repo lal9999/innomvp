@@ -33,6 +33,14 @@ export function parseStructuredOutput(content: string): {
   displayContent: string
   structuredData: AIStructuredOutput | null
 } {
+  // 0. Handle streaming: if there's an unclosed code fence (odd number of ```), strip from it to end
+  const fenceCount = (content.match(/```/g) || []).length
+  if (fenceCount % 2 !== 0) {
+    const lastFenceIdx = content.lastIndexOf('```')
+    const displayContent = content.substring(0, lastFenceIdx).trim()
+    return { displayContent, structuredData: null }
+  }
+
   // 1. Match any code-fenced block (```json, ```, or ```JSON — lenient whitespace)
   const codeBlockRegex = /```(?:json|JSON)?\s*\n?([\s\S]*?)\n?\s*```/g
   const blocks: Array<{ full: string; inner: string }> = []

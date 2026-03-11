@@ -352,7 +352,7 @@ ${GATE_PROMPTS[gateNumber]}`
   } catch (err) {
     console.error(`Gate ${gateNumber} generateObject error:`, err)
     return Response.json(
-      { error: `Gate generation failed: ${err instanceof Error ? err.message : 'Unknown error'}` },
+      { error: '生成 Gate 报告失败，请稍后重试' },
       { status: 500 },
     )
   }
