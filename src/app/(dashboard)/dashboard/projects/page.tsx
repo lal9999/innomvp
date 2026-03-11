@@ -48,7 +48,9 @@ export default function ProjectsPage() {
   const [description, setDescription] = useState('')
   const [projectMode, setProjectMode] = useState<'standard' | 'expert'>('standard')
   const tier = isClientDemo ? DEMO_PROFILE.tier : 'free' // TODO: get from real profile
-  const expertAllowed = TIER_FEATURES[tier as TierName]?.expertTrack ?? false
+  const tierFeatures = TIER_FEATURES[tier as TierName]
+  const expertAllowed = tierFeatures?.expertTrack ?? false
+  const maxProjects = tierFeatures?.maxProjects ?? 1
   const [localProjects, setLocalProjects] = useState(DEMO_PROJECTS as typeof DEMO_PROJECTS)
 
   // Load localStorage projects on mount (demo mode only)
@@ -101,9 +103,9 @@ export default function ProjectsPage() {
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button>
+            <Button disabled={(projects?.length ?? 0) >= maxProjects}>
               <Plus className="h-4 w-4 mr-1" />
-              新建项目
+              {(projects?.length ?? 0) >= maxProjects ? `已达上限（${maxProjects}个）` : '新建项目'}
             </Button>
           </DialogTrigger>
           <DialogContent>

@@ -39,7 +39,8 @@ export default async function StepPage({
       } catch { /* ignore */ }
     }
 
-    const maxStepForMode = projectMode === 'expert' ? 6 : 24
+    const maxStepForTier = TIER_FEATURES[DEMO_PROFILE.tier as TierName]?.maxStep ?? 4
+    const maxStepForMode = projectMode === 'expert' ? 6 : Math.min(24, maxStepForTier)
     if (stepNumber > maxStepForMode) redirect(`/project/${id}`)
 
     const project = getDemoProject(id, nameOverride, descOverride)

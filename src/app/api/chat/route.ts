@@ -59,6 +59,20 @@ export async function POST(req: Request) {
     projectDescription = project.description ?? ''
     credits = DEMO_PROFILE.credits
     tier = DEMO_PROFILE.tier
+
+    // Enforce tier limits in demo mode too
+    const demoTierFeatures = TIER_FEATURES[tier as TierName]
+    if (demoTierFeatures) {
+      if (stepNumber > TIER_LIMITS[tier as keyof typeof TIER_LIMITS].maxStep) {
+        return new Response('Step locked for your tier', { status: 403 })
+      }
+      if (!(demoTierFeatures.allowedModels as readonly string[]).includes(model)) {
+        return new Response('Model not available for your tier', { status: 403 })
+      }
+      if (mode === 'consultant' && !demoTierFeatures.consultantMode) {
+        return new Response('Consultant mode not available for your tier', { status: 403 })
+      }
+    }
   } else {
     // Real mode: Supabase auth
     const supabase = await createServerSupabase()
